@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { projects, categories, type Category } from "../data";
+import { projects as defaultProjects, categories, type Category, type Project } from "../data";
 import ProjectCard from "./ProjectCard";
 
 type Filter = "All" | Category;
@@ -11,7 +11,7 @@ const filters: Filter[] = ["All", ...categories];
 
 const PAGE_SIZE = 6; // at most six projects per page
 
-export default function Projects() {
+export default function Projects({ projects = defaultProjects }: { projects?: Project[] }) {
   const [active, setActive] = useState<Filter>("All");
   const [page, setPage] = useState(0);
 
@@ -20,7 +20,7 @@ export default function Projects() {
       active === "All"
         ? projects
         : projects.filter((p) => p.categories.includes(active)),
-    [active]
+    [active, projects]
   );
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));

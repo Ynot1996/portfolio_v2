@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiDownload } from "react-icons/fi";
-import { profile, stats, type Stat } from "../data";
+import { profile as defaultProfile, stats as defaultStats, type Stat, type Profile } from "../data";
 
 /* count-up for stat chips */
 function useCountUp(target: number, active: boolean, duration = 1100) {
@@ -40,13 +40,18 @@ function StatChip({ stat, active }: { stat: Stat; active: boolean }) {
   );
 }
 
-const socials = [
-  { label: "GitHub", href: profile.github, Icon: FiGithub },
-  { label: "LinkedIn", href: profile.linkedin, Icon: FiLinkedin },
-  { label: "Email", href: `mailto:${profile.email}`, Icon: FiMail },
-];
-
-export default function Hero() {
+export default function Hero({
+  profile = defaultProfile,
+  stats = defaultStats,
+}: {
+  profile?: Profile;
+  stats?: Stat[];
+}) {
+  const socials = [
+    { label: "GitHub", href: profile.github, Icon: FiGithub },
+    { label: "LinkedIn", href: profile.linkedin, Icon: FiLinkedin },
+    { label: "Email", href: `mailto:${profile.email}`, Icon: FiMail },
+  ];
   const ref = useRef<HTMLDivElement>(null);
   const realInView = useInView(ref, { once: true, margin: "-80px" });
   // Hero is above the fold — guarantee it reveals on mount even if the

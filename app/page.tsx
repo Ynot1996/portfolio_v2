@@ -2,13 +2,18 @@ import Hero from "./components/Hero";
 import TechStack from "./components/TechStack";
 import Projects from "./components/Projects";
 import Timeline from "./components/Timeline";
+import { getContent } from "./lib/content";
 
-export default function Home() {
+// Re-read the CMS at most once a minute (ISR).
+export const revalidate = 60;
+
+export default async function Home() {
+  const { profile, stats, techGroups, projects } = await getContent();
   return (
     <main>
-      <Hero />
-      <TechStack />
-      <Projects />
+      <Hero profile={profile} stats={stats} />
+      <TechStack techGroups={techGroups} />
+      <Projects projects={projects} />
       <Timeline />
     </main>
   );
