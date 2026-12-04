@@ -1,10 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { techGroups, type Tech } from "../data";
+import { techGroups as defaultGroups, type Tech, type TechGroup } from "../data";
+import { ICONS } from "../lib/icons";
 
 function TechItem({ tech }: { tech: Tech }) {
-  const { icon: Icon, name, color } = tech;
+  const { name, color } = tech;
+  const Icon = tech.icon || (tech.iconKey ? ICONS[tech.iconKey] : undefined);
   return (
     <motion.li
       variants={{
@@ -33,7 +35,7 @@ function TechItem({ tech }: { tech: Tech }) {
   );
 }
 
-export default function TechStack() {
+export default function TechStack({ techGroups = defaultGroups }: { techGroups?: TechGroup[] }) {
   return (
     <section id="stack" className="border-t border-line bg-panel2/40 py-20 sm:py-28">
       <div className="mx-auto max-w-content px-5 sm:px-8">

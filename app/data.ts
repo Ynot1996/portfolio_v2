@@ -75,6 +75,8 @@ export interface Stat {
 export interface Tech {
   name: string;
   icon?: IconType;
+  /** react-icons export name (e.g. "SiPython") — used when content comes from the CMS. */
+  iconKey?: string;
   color?: string;
 }
 

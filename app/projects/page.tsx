@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Projects from "../components/Projects";
 import Footer from "../components/Footer";
+import { getContent } from "../lib/content";
 
 export const metadata: Metadata = {
   title: "Projects — Tony Kang",
@@ -8,10 +9,13 @@ export const metadata: Metadata = {
     "Full-stack, AI/ML, fintech and coursework projects by Tony Kang, each with a full case study and system architecture.",
 };
 
-export default function ProjectsIndex() {
+export const revalidate = 60;
+
+export default async function ProjectsIndex() {
+  const { projects } = await getContent();
   return (
     <main className="pt-16">
-      <Projects />
+      <Projects projects={projects} />
       <Footer />
     </main>
   );

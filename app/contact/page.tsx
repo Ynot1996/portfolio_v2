@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FiDownload, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
-import { profile } from "../data";
+import { getContent } from "../lib/content";
 import Footer from "../components/Footer";
 
 export const metadata: Metadata = {
@@ -9,7 +9,10 @@ export const metadata: Metadata = {
     "Get in touch with Tony Kang — open to graduate and junior software engineering roles in the UK, plus AI and fintech collaborations.",
 };
 
-export default function ContactPage() {
+export const revalidate = 60;
+
+export default async function ContactPage() {
+  const { profile } = await getContent();
   return (
     <main className="flex min-h-screen flex-col">
       <section className="flex flex-1 items-center justify-center bg-grid px-5 pt-16 sm:px-8">
