@@ -421,6 +421,56 @@ const allProjects: Project[] = [
     },
   },
   {
+    slug: "logistics-brochure-extractor",
+    title: "Logistics Brochure Extractor",
+    categories: ["AI & Data", "Full-stack & Side"],
+    period: "Nov – Dec 2026",
+    dateValue: 202612,
+    role: "Solo build",
+    oneLiner:
+      "Turns agents' sales brochures for European logistics warehouses into a validated investment database — Claude extracts, deterministic Python decides what can be trusted.",
+    tags: ["Python", "Claude API", "Pydantic", "pdfplumber", "SQLite", "Streamlit"],
+    metric: "Error-injection test: 34/34 corrupted fields caught",
+    image: "/images/projects/logistics.png",
+    imageFit: "contain",
+    repo: "https://github.com/Ynot1996/logistics-brochure-extractor",
+    live: "https://logistics-brochure-extractor-n9em5e6c9es3aoffmes2gx.streamlit.app",
+    story: {
+      background:
+        "Real-estate investment teams receive warehouse sales brochures as PDFs in every layout, language, unit and currency. Turning them into comparable numbers — area, passing rent, vacancy, asking price, net initial yield — is slow, manual work.",
+      challenge:
+        "An LLM can read any layout, but an extracted figure is only useful to an investment team if it can be trusted. The system has to catch invented quotes, mis-typed numbers, wrong units and figures that don't reconcile — and prove it catches them.",
+      approach:
+        "pdfplumber parses the text (scanned PDFs go to Claude as a document block); Claude returns a typed Pydantic object with each value as stated plus a verbatim evidence quote. Everything after that is deterministic Python: source grounding checks every number and name actually appears in the PDF, business rules convert sqm ↔ sq ft, annualise monthly rents, reconcile tenancy schedules against headline totals and recalculate the net initial yield from rent and price. Records land in SQLite and an analyst approves them in a Streamlit review worksheet with a full edit audit trail.",
+      outcome:
+        "Correctness is measured, not assumed: an error-injection test corrupts known-good extractions in 17 realistic ways and all 34 are caught, a hand-labelled golden set scores accuracy field by field, and 37 tests run in CI on every push. The public demo runs without an API key in rule-based mode.",
+    },
+    architecture: {
+      summary:
+        "The LLM extracts; code computes and verifies. Nothing reaches the database without passing deterministic checks or a human review.",
+      layers: [
+        { title: "Input", nodes: [{ label: "PDF brochures", sub: "text layer or scanned" }] },
+        {
+          title: "Extract",
+          nodes: [
+            { label: "pdfplumber", sub: "text per page" },
+            { label: "Claude", sub: "Pydantic structured output" },
+            { label: "Rule-based baseline", sub: "offline regex" },
+          ],
+        },
+        {
+          title: "Verify",
+          nodes: [
+            { label: "Source grounding", sub: "every value in its quote" },
+            { label: "Business rules", sub: "units · rent · NIY · schedule" },
+          ],
+        },
+        { title: "Store", nodes: [{ label: "SQLite", sub: "upsert · edit audit trail" }] },
+        { title: "Review", nodes: [{ label: "Streamlit worksheet", sub: "approve · CSV export" }] },
+      ],
+    },
+  },
+  {
     slug: "life200",
     title: "Life200",
     categories: ["AI & Data", "Full-stack & Side"],
