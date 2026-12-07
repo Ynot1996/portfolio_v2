@@ -1,6 +1,7 @@
-import { profile } from "../data";
+import { getContent } from "../lib/content";
 
-export default function Footer() {
+export default async function Footer() {
+  const { profile } = await getContent();
   return (
     <footer className="border-t border-line py-8">
       <div className="mx-auto flex max-w-content flex-col items-center justify-between gap-2 px-5 text-xs text-muted sm:flex-row sm:px-8">

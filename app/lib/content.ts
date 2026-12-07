@@ -4,15 +4,18 @@
 // set, and falls back to the versioned data.ts if the CMS is unset, unreachable
 // or returns nothing — so the site never breaks because of the CMS.
 //
-// Pages are cached and refreshed every REVALIDATE seconds, so edits made in the
-// CMS admin appear on the live site within about a minute.
+// Pages are cached. A change saved through this site (inline editor or /admin)
+// clears CONTENT_TAG, so it shows at once; a change made on the CMS's own domain
+// is picked up by the REVALIDATE refresh instead.
 
 import * as fallback from "../data";
 import { iconKeyOf } from "./icons";
-import type { Milestone, Profile, Project, Stat, TechGroup } from "../data";
+import type { Architecture, Milestone, Profile, Project, ResultFigure, Stat, TechGroup } from "../data";
 
 const CMS_URL = (process.env.CMS_URL || "").replace(/\/$/, "");
 const REVALIDATE = 60;
+export const CONTENT_TAG = "cms-content";
+const PLACEHOLDER_IMAGE = "/images/projects/placeholder.png";
 
 export interface SiteContent {
   profile: Profile;
@@ -28,7 +31,9 @@ type Doc = Record<string, unknown>;
 async function cms<T>(path: string): Promise<T | null> {
   if (!CMS_URL) return null;
   try {
-    const res = await fetch(`${CMS_URL}${path}`, { next: { revalidate: REVALIDATE } });
+    const res = await fetch(`${CMS_URL}${path}`, {
+      next: { revalidate: REVALIDATE, tags: [CONTENT_TAG] },
+    });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
@@ -44,9 +49,34 @@ function mediaUrl(image: unknown): string | null {
   return null;
 }
 
+// next/image throws on a source it isn't configured for, which would take the
+// whole page down — so a mistyped path in the CMS is dropped instead.
+function safeImage(src: unknown): string | null {
+  if (typeof src !== "string") return null;
+  if (src.startsWith("/") && !src.startsWith("//")) return src;
+  return src.startsWith(`${CMS_URL}/api/media/`) ? src : null;
+}
+
+// These two are free-form JSON in the CMS: keep only what the page can draw.
+function toArchitecture(v: unknown): Architecture | undefined {
+  const a = v as Partial<Architecture> | null;
+  if (!a || !Array.isArray(a.layers) || !a.layers.length) return undefined;
+  return {
+    summary: a.summary || undefined,
+    layers: a.layers.map((l) => ({ title: l?.title ?? "", nodes: Array.isArray(l?.nodes) ? l.nodes : [] })),
+  };
+}
+
+function toFigures(v: unknown): ResultFigure[] | undefined {
+  if (!Array.isArray(v) || !v.length) return undefined;
+  const ok = v.every((f) => safeImage(f?.src) && f.width > 0 && f.height > 0);
+  return ok ? v.map((f) => ({ ...f, alt: f.alt ?? "", caption: f.caption ?? "" })) : undefined;
+}
+
 function toProject(d: Doc): Project {
   const strip = (v: unknown) => (v === null || v === "" ? undefined : v);
   return {
+    id: d.id as number,
     slug: d.slug as string,
     title: d.title as string,
     categories: (d.categories as Project["categories"]) ?? [],
@@ -58,7 +88,7 @@ function toProject(d: Doc): Project {
     tags: (d.tags as string[]) ?? [],
     metric: strip(d.metric) as string | undefined,
     award: strip(d.award) as string | undefined,
-    image: mediaUrl(d.image) || (d.imagePath as string) || "/images/projects/placeholder.jpg",
+    image: safeImage(mediaUrl(d.image)) || safeImage(d.imagePath) || PLACEHOLDER_IMAGE,
     imageFit: (strip(d.imageFit) as Project["imageFit"]) ?? undefined,
     heroPosition: strip(d.heroPosition) as string | undefined,
     repo: strip(d.repo) as string | undefined,
@@ -66,10 +96,30 @@ function toProject(d: Doc): Project {
     metricsRepo: strip(d.metricsRepo) as string | undefined,
     live: strip(d.live) as string | undefined,
     story: (d.story as Project["story"]) ?? { background: "", challenge: "", approach: "", outcome: "" },
-    architecture: (strip(d.architecture) as Project["architecture"]) ?? undefined,
-    howItWorks: (strip(d.howItWorks) as Project["howItWorks"]) ?? undefined,
-    results: (strip(d.results) as Project["results"]) ?? undefined,
+    architecture: toArchitecture(d.architecture),
+    howItWorks: toFigures(d.howItWorks),
+    results: toFigures(d.results),
   } as Project;
+}
+
+// cv is not in the CMS, so it always comes from data.ts. A field cleared in the
+// CMS arrives as null and shows as empty.
+function toProfile(d: Doc): Profile {
+  const text = (k: keyof Profile) => (typeof d[k] === "string" ? (d[k] as string) : "");
+  return {
+    id: d.id as number,
+    name: text("name"),
+    shortName: text("shortName"),
+    role: text("role"),
+    tagline: text("tagline"),
+    intro: text("intro"),
+    location: text("location"),
+    status: text("status"),
+    email: text("email"),
+    github: text("github"),
+    linkedin: text("linkedin"),
+    cv: fallback.profile.cv,
+  };
 }
 
 // React components can't cross from server to client components, so send each
@@ -116,8 +166,10 @@ export async function getContent(): Promise<SiteContent> {
 
   const techGroups: TechGroup[] = stacks?.docs?.length
     ? stacks.docs.map((g) => ({
+        id: g.id as number,
         category: g.category as string,
         items: ((g.items as Doc[]) ?? []).map((it) => ({
+          id: it.id as string,
           name: it.name as string,
           iconKey: (it.iconKey as string) || undefined,
           color: (it.color as string) || undefined,
@@ -125,21 +177,24 @@ export async function getContent(): Promise<SiteContent> {
       }))
     : serialisableTech(fallback.techGroups);
 
+  const slugs = new Set(projectList.map((p) => p.slug));
   const timeline: Milestone[] = milestones?.docs?.length
     ? milestones.docs.map((m) => ({
+        id: m.id as number,
         year: (m.year as string) ?? "",
         period: (m.period as string) ?? "",
         title: m.title as string,
         org: (m.org as string) ?? "",
         description: (m.description as string) ?? "",
-        kind: m.kind as Milestone["kind"],
-        phase: m.phase as Milestone["phase"],
-        slug: (m.slug as string) || undefined,
+        kind: (m.kind as Milestone["kind"]) || "milestone",
+        phase: (m.phase as Milestone["phase"]) || "London",
+        // no link once the project it points to has been deleted
+        slug: slugs.has(m.slug as string) ? (m.slug as string) : undefined,
       }))
     : fallback.timeline;
 
   return {
-    profile: profile?.name ? ({ ...fallback.profile, ...(profile as Partial<Profile>) } as Profile) : fallback.profile,
+    profile: profile?.name ? toProfile(profile) : fallback.profile,
     projects: projectList,
     techGroups,
     timeline,

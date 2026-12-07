@@ -10,6 +10,8 @@ import {
   FiAward,
 } from "react-icons/fi";
 import { getContent } from "../../lib/content";
+import { editAttr } from "../../lib/editRef";
+import { EditSlot } from "../../components/edit/bridge";
 import ArchitectureDiagram from "../../components/ArchitectureDiagram";
 import Footer from "../../components/Footer";
 
@@ -49,6 +51,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   const next = projects[(index + 1) % projects.length];
 
   const hasRepo = Boolean(project.repo);
+  const edit = (path: string) => editAttr("projects", project.id, path);
 
   return (
     <main>
@@ -81,25 +84,30 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           </Link>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            {project.categories.map((c) => (
-              <span
-                key={c}
-                className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-sm"
-              >
-                {c}
-              </span>
-            ))}
+            <span {...edit("categories")} className="flex flex-wrap gap-3">
+              {project.categories.map((c) => (
+                <span
+                  key={c}
+                  className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-sm"
+                >
+                  {c}
+                </span>
+              ))}
+            </span>
             {project.award && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-up px-3 py-1 text-[11px] font-semibold text-black">
+              <span
+                {...edit("award")}
+                className="inline-flex items-center gap-1 rounded-full bg-up px-3 py-1 text-[11px] font-semibold text-black"
+              >
                 <FiAward className="h-3.5 w-3.5" aria-hidden /> {project.award}
               </span>
             )}
           </div>
 
-          <h1 className="display-fluid-sm mt-4 max-w-3xl font-serif font-light text-white">
+          <h1 {...edit("title")} className="display-fluid-sm mt-4 max-w-3xl font-serif font-light text-white">
             {project.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+          <p {...edit("oneLiner")} className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
             {project.oneLiner}
           </p>
         </div>
@@ -110,24 +118,25 @@ export default async function ProjectPage({ params }: { params: { slug: string }
         <div className="grid gap-10 lg:grid-cols-[260px_1fr]">
           {/* meta sidebar */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <dl className="grid gap-5 rounded-2xl border border-line bg-panel p-6">
-              <div>
+            <dl
+              data-empty={project.period || project.role || project.metric || project.tags.length ? undefined : ""}
+              className="grid gap-5 rounded-2xl border border-line bg-panel p-6"
+            >
+              <div data-empty={project.period ? undefined : ""}>
                 <dt className="font-mono text-[11px] uppercase tracking-wide text-muted">Timeline</dt>
-                <dd className="mt-1 text-sm font-medium text-ink">{project.period}</dd>
+                <dd {...edit("period")} className="mt-1 text-sm font-medium text-ink">{project.period}</dd>
               </div>
-              <div>
+              <div data-empty={project.role ? undefined : ""}>
                 <dt className="font-mono text-[11px] uppercase tracking-wide text-muted">Role</dt>
-                <dd className="mt-1 text-sm font-medium text-ink">{project.role}</dd>
+                <dd {...edit("role")} className="mt-1 text-sm font-medium text-ink">{project.role}</dd>
               </div>
-              {project.metric && (
-                <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-wide text-muted">Highlight</dt>
-                  <dd className="mt-1 text-sm font-medium text-accent">{project.metric}</dd>
-                </div>
-              )}
-              <div>
+              <div data-empty={project.metric ? undefined : ""}>
+                <dt className="font-mono text-[11px] uppercase tracking-wide text-muted">Highlight</dt>
+                <dd {...edit("metric")} className="mt-1 text-sm font-medium text-accent">{project.metric}</dd>
+              </div>
+              <div data-empty={project.tags.length ? undefined : ""}>
                 <dt className="font-mono text-[11px] uppercase tracking-wide text-muted">Stack</dt>
-                <dd className="mt-2 flex flex-wrap gap-2">
+                <dd {...edit("tags")} className="mt-2 flex flex-wrap gap-2">
                   {project.tags.map((t) => (
                     <span
                       key={t}
@@ -151,7 +160,10 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                   <FiGithub className="h-4 w-4" aria-hidden /> View source
                 </a>
               ) : (
-                <span className="rounded-xl border border-dashed border-line px-4 py-3 text-center text-xs text-muted">
+                <span
+                  {...edit("repoNote")}
+                  className="rounded-xl border border-dashed border-line px-4 py-3 text-center text-xs text-muted"
+                >
                   {project.repoNote ?? "Repository link coming soon"}
                 </span>
               )}
@@ -165,6 +177,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                   <FiExternalLink className="h-4 w-4" aria-hidden /> Live demo
                 </a>
               )}
+              <EditSlot action="item" type="projects" id={project.id} label={project.title} />
             </div>
           </aside>
 
@@ -172,14 +185,14 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           <div className="max-w-2xl">
             <ol className="grid gap-10">
               {storyOrder.map((s, i) => (
-                <li key={s.key}>
+                <li key={s.key} data-empty={project.story[s.key] ? undefined : ""}>
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-sm text-accent">0{i + 1}</span>
                     <h2 className="font-display text-xl font-semibold tracking-tight text-ink">
                       {s.label}
                     </h2>
                   </div>
-                  <p className="mt-3 leading-relaxed text-ink/80">{project.story[s.key]}</p>
+                  <p {...edit(`story.${s.key}`)} className="mt-3 whitespace-pre-line leading-relaxed text-ink/80">{project.story[s.key]}</p>
                 </li>
               ))}
             </ol>
@@ -188,10 +201,10 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
         {/* how it works, then results */}
         {[
-          { label: "How it works", figures: project.howItWorks },
-          { label: "Results", figures: project.results },
+          { label: "How it works", field: "howItWorks", figures: project.howItWorks },
+          { label: "Results", field: "results", figures: project.results },
         ].map(
-          ({ label, figures }) =>
+          ({ label, field, figures }) =>
             figures && (
               <div key={label} className="mt-16">
                 <div className="mb-6 flex items-center gap-3">
@@ -201,7 +214,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                   <span className="h-px flex-1 bg-line" />
                 </div>
                 <div className="grid gap-8">
-                  {figures.map((fig) => (
+                  {figures.map((fig, i) => (
                     <figure key={fig.src} className="rounded-3xl border border-line bg-panel2/40 p-4 sm:p-6">
                       {/* figures have white backgrounds, so frame them as light panels in both themes */}
                       <div className="overflow-hidden rounded-2xl bg-white p-2 sm:p-4">
@@ -214,7 +227,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                           className="mx-auto h-auto w-full max-w-4xl"
                         />
                       </div>
-                      <figcaption className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-muted">
+                      <figcaption {...edit(`${field}.${i}.caption`)} className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-muted">
                         {fig.caption}
                       </figcaption>
                     </figure>
@@ -233,7 +246,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
               </span>
               <span className="h-px flex-1 bg-line" />
             </div>
-            <ArchitectureDiagram architecture={project.architecture} />
+            <ArchitectureDiagram architecture={project.architecture} projectId={project.id} />
           </div>
         )}
 

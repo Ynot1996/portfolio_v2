@@ -56,7 +56,7 @@ Requires Node.js 18.17+ (Node 20 LTS recommended).
 app/
 ├─ layout.tsx              # root layout, fonts, ThemeProvider, Nav + Footer
 ├─ page.tsx                # home (Hero · TechStack · Projects · Timeline · Contact)
-├─ data.ts                 # single source of truth: profile, stack, projects, timeline
+├─ data.ts                 # content types + fallback copy of the content
 ├─ globals.css             # theme tokens (light/.dark) + utilities
 ├─ components/             # Hero, Projects, ProjectCard, Timeline, ArchitectureDiagram, ...
 └─ projects/[slug]/page.tsx # generated case-study page per project
@@ -65,10 +65,31 @@ public/images/             # photography (see CREDITS.md)
 
 ## Editing content
 
-All content lives in [`app/data.ts`](app/data.ts) — update `profile`, `techGroups`,
-`projects` (including each project's `story` and `architecture`) and `timeline`
-there. Pages and the project routes are generated from this file, so no component
-changes are needed to add or edit a project.
+Content lives in a Payload CMS and is read through `CMS_URL`
+([`app/lib/content.ts`](app/lib/content.ts)). If the CMS is unset or unreachable,
+the site falls back to the copy in [`app/data.ts`](app/data.ts).
+
+There are two ways to edit, both with the CMS admin account:
+
+- **On the page** — log in at `/edit`, then click any outlined text. Buttons next to
+  projects, technologies and milestones add, delete, or open all their details.
+- **In the admin** — `/admin`.
+
+How it works:
+
+- Elements that show CMS content carry a `data-edit` ref
+  ([`app/lib/editRef.ts`](app/lib/editRef.ts)). The editor itself
+  ([`app/components/edit`](app/components/edit)) is a separate chunk, loaded only on a
+  browser that has logged in at `/edit`. Visitors get the same static pages as before.
+- Writes to `/api/*` pass through [`app/cms-write`](app/cms-write), which forwards them
+  to the CMS and clears the page cache once the CMS accepts the change, so it shows at
+  once. The CMS does all authentication. Changes made on the CMS's own domain skip this
+  and appear after the 60-second refresh.
+- To make a new CMS field editable, add it to
+  [`schema.ts`](app/components/edit/schema.ts) and put `editAttr(...)` on the element
+  that shows it.
+
+Section headings, the hero numbers and the contact page text are still in the code.
 
 ## Live project metrics
 

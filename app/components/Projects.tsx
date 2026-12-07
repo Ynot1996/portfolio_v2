@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { projects as defaultProjects, categories, type Category, type Project } from "../data";
+import { categories, type Category, type Project } from "../data";
+import { EditSlot } from "./edit/bridge";
 import ProjectCard from "./ProjectCard";
 
 type Filter = "All" | Category;
@@ -11,7 +12,7 @@ const filters: Filter[] = ["All", ...categories];
 
 const PAGE_SIZE = 6; // at most six projects per page
 
-export default function Projects({ projects = defaultProjects }: { projects?: Project[] }) {
+export default function Projects({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<Filter>("All");
   const [page, setPage] = useState(0);
 
@@ -50,6 +51,7 @@ export default function Projects({ projects = defaultProjects }: { projects?: Pr
             Every project opens into a full case study with the story, architecture and results behind it.
           </p>
         </header>
+        <EditSlot action="add" type="projects" label="Add project" />
 
         {/* filter tabs */}
         <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
@@ -99,7 +101,7 @@ export default function Projects({ projects = defaultProjects }: { projects?: Pr
               className="grid cursor-grab gap-6 active:cursor-grabbing sm:grid-cols-2 lg:grid-cols-3"
             >
               {visible.map((p) => (
-                <ProjectCard key={p.slug} project={p} />
+                <ProjectCard key={p.id ?? p.slug} project={p} />
               ))}
             </motion.div>
           </AnimatePresence>

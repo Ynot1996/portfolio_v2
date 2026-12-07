@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiDownload } from "react-icons/fi";
-import { profile as defaultProfile, stats as defaultStats, type Stat, type Profile } from "../data";
+import type { Stat, Profile } from "../data";
+import { editAttr } from "../lib/editRef";
+import { EditSlot } from "./edit/bridge";
 
 /* count-up for stat chips */
 function useCountUp(target: number, active: boolean, duration = 1100) {
@@ -40,18 +42,13 @@ function StatChip({ stat, active }: { stat: Stat; active: boolean }) {
   );
 }
 
-export default function Hero({
-  profile = defaultProfile,
-  stats = defaultStats,
-}: {
-  profile?: Profile;
-  stats?: Stat[];
-}) {
+export default function Hero({ profile, stats }: { profile: Profile; stats: Stat[] }) {
+  const edit = (field: keyof Profile) => editAttr("profile", profile.id, field);
   const socials = [
     { label: "GitHub", href: profile.github, Icon: FiGithub },
     { label: "LinkedIn", href: profile.linkedin, Icon: FiLinkedin },
-    { label: "Email", href: `mailto:${profile.email}`, Icon: FiMail },
-  ];
+    { label: "Email", href: profile.email && `mailto:${profile.email}`, Icon: FiMail },
+  ].filter((s) => s.href);
   const ref = useRef<HTMLDivElement>(null);
   const realInView = useInView(ref, { once: true, margin: "-80px" });
   // Hero is above the fold — guarantee it reveals on mount even if the
@@ -95,10 +92,12 @@ export default function Hero({
           className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-white/80 backdrop-blur-sm"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-up" />
-          {profile.location} · {profile.status}
+          <span {...edit("location")}>{profile.location}</span> ·{" "}
+          <span {...edit("status")}>{profile.status}</span>
         </motion.div>
 
         <motion.h1
+          {...edit("shortName")}
           initial={{ opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.05 }}
@@ -112,6 +111,7 @@ export default function Hero({
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.1 }}
           className="mt-4 font-mono text-sm uppercase tracking-[0.18em] text-accent2"
+          {...edit("role")}
         >
           {profile.role}
         </motion.p>
@@ -121,6 +121,7 @@ export default function Hero({
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.16 }}
           className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg"
+          {...edit("intro")}
         >
           {profile.intro}
         </motion.p>
@@ -158,6 +159,7 @@ export default function Hero({
               </a>
             ))}
           </div>
+          <EditSlot action="edit" type="profile" id={profile.id} label="Name, links & email" />
         </motion.div>
 
         <motion.div

@@ -1,10 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { techGroups as defaultGroups, type Tech, type TechGroup } from "../data";
+import type { Tech, TechGroup } from "../data";
+import { editAttr } from "../lib/editRef";
 import { ICONS } from "../lib/icons";
+import { EditSlot } from "./edit/bridge";
 
-function TechItem({ tech }: { tech: Tech }) {
+function TechItem({ tech, groupId }: { tech: Tech; groupId?: number }) {
   const { name, color } = tech;
   const Icon = tech.icon || (tech.iconKey ? ICONS[tech.iconKey] : undefined);
   return (
@@ -30,12 +32,15 @@ function TechItem({ tech }: { tech: Tech }) {
           </span>
         )}
       </span>
-      <span className="text-sm font-medium text-ink">{name}</span>
+      <span className="text-sm font-medium text-ink" {...editAttr("tech-stacks", groupId, `items.#${tech.id}.name`)}>
+        {name}
+      </span>
+      <EditSlot action="item" compact type="tech-stacks" id={groupId} path={`items.#${tech.id}`} label={name} />
     </motion.li>
   );
 }
 
-export default function TechStack({ techGroups = defaultGroups }: { techGroups?: TechGroup[] }) {
+export default function TechStack({ techGroups }: { techGroups: TechGroup[] }) {
   return (
     <section id="stack" className="border-t border-line bg-panel2/40 py-20 sm:py-28">
       <div className="mx-auto max-w-content px-5 sm:px-8">
@@ -55,7 +60,9 @@ export default function TechStack({ techGroups = defaultGroups }: { techGroups?:
         <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {techGroups.map((group) => (
             <motion.div
-              key={group.category}
+              // the reveal below plays once; replay it when a technology is added,
+              // or the new one would stay hidden
+              key={`${group.id ?? group.category}-${group.items.length}`}
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, margin: "-60px" }}
@@ -66,16 +73,19 @@ export default function TechStack({ techGroups = defaultGroups }: { techGroups?:
             >
               <h3 className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted">
                 <span className="h-px w-6 bg-line" />
-                {group.category}
+                <span {...editAttr("tech-stacks", group.id, "category")}>{group.category}</span>
+                <EditSlot action="item" compact type="tech-stacks" id={group.id} label={group.category} />
               </h3>
               <ul className="grid gap-2">
                 {group.items.map((t) => (
-                  <TechItem key={t.name} tech={t} />
+                  <TechItem key={t.id ?? t.name} tech={t} groupId={group.id} />
                 ))}
               </ul>
+              <EditSlot action="add" type="tech-stacks" id={group.id} path="items" label="Add technology" />
             </motion.div>
           ))}
         </div>
+        <EditSlot action="add" type="tech-stacks" label="Add group" />
       </div>
     </section>
   );

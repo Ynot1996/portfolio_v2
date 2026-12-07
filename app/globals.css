@@ -118,6 +118,11 @@ body {
   display: none;
 }
 
+/* fields with no content yet are only shown in the owner's edit mode */
+html:not([data-editing]) [data-empty] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

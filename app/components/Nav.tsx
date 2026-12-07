@@ -5,7 +5,6 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiDownload, FiMenu, FiX } from "react-icons/fi";
 import ThemeToggle from "./ThemeToggle";
-import { profile } from "../data";
 
 const links = [
   { label: "Projects", href: "/#work" },
@@ -13,7 +12,7 @@ const links = [
   { label: "Stack", href: "/#stack" },
 ];
 
-export default function Nav() {
+export default function Nav({ name, cv }: { name: string; cv: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -47,7 +46,7 @@ export default function Nav() {
             T
           </span>
           <span className="font-display text-sm font-semibold tracking-tight">
-            {profile.shortName}
+            {name}
           </span>
         </Link>
 
@@ -63,7 +62,7 @@ export default function Nav() {
             </Link>
           ))}
           <a
-            href={profile.cv}
+            href={cv}
             download
             className="ml-2 inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink outline-none transition-colors hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
           >
@@ -115,7 +114,7 @@ export default function Nav() {
                 </Link>
               ))}
               <a
-                href={profile.cv}
+                href={cv}
                 download
                 onClick={() => setOpen(false)}
                 className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-base font-medium text-ink"

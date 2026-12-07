@@ -30,7 +30,11 @@ import {
 
 /* -------------------------------- Profile -------------------------------- */
 
+// `id` on the types below is the CMS document id. It is only present when the
+// content comes from the CMS, and is what makes it editable on the page.
+
 export interface Profile {
+  id?: number;
   name: string;
   shortName: string;
   role: string;
@@ -73,6 +77,8 @@ export interface Stat {
 /* ------------------------------- Tech Stack ------------------------------ */
 
 export interface Tech {
+  /** Row id within its group (CMS content only). */
+  id?: string;
   name: string;
   icon?: IconType;
   /** react-icons export name (e.g. "SiPython") — used when content comes from the CMS. */
@@ -81,6 +87,7 @@ export interface Tech {
 }
 
 export interface TechGroup {
+  id?: number;
   category: string;
   items: Tech[];
 }
@@ -172,6 +179,7 @@ export interface ResultFigure {
 }
 
 export interface Project {
+  id?: number;
   slug: string;
   title: string;
   /** A project can belong to several types (e.g. an AI hackathon team build). */
@@ -782,6 +790,7 @@ export type MilestoneKind =
 export type Phase = "Finance & economics" | "Foundation" | "Birmingham" | "London";
 
 export interface Milestone {
+  id?: number;
   year: string;
   period: string;
   title: string;
