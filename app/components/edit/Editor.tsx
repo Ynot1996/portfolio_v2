@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiBarChart2, FiEdit2, FiLogIn, FiLogOut, FiPlus, FiSettings, FiTrash2, FiX } from "react-icons/fi";
 import type { EditType } from "../../lib/editRef";
 import * as api from "./api";
 import { EDITOR_FLAG, setSlotRenderer, type SlotProps } from "./bridge";
@@ -185,22 +185,31 @@ export default function Editor() {
       <div className="ed-bar" role="toolbar" aria-label="Site editor">
         {user ? (
           <>
-            <button type="button" aria-pressed={editing} onClick={() => setMode(!wanted)}>
-              {editing ? "Editing on" : "Edit page"}
+            <button
+              type="button"
+              aria-pressed={editing}
+              title={editing ? "Turn editing off to see the page as visitors do" : "Turn editing on to change text on the page"}
+              onClick={() => setMode(!wanted)}
+            >
+              <FiEdit2 aria-hidden /> {editing ? "Editing" : "Edit"}
             </button>
-            <a href="/admin">Admin</a>
-            <a href="/dashboard">Dashboard</a>
-            <button type="button" onClick={leave}>
-              Log out
+            <a href="/dashboard" title="Visits and GitHub numbers">
+              <FiBarChart2 aria-hidden /> Dashboard
+            </a>
+            <a href="/admin" title="All content as forms and lists">
+              <FiSettings aria-hidden /> Admin
+            </a>
+            <button type="button" title="Log out and hide this bar" onClick={leave}>
+              <FiLogOut aria-hidden /> Log out
             </button>
           </>
         ) : (
           <>
             <button type="button" onClick={needLogin}>
-              Log in to edit
+              <FiLogIn aria-hidden /> Log in
             </button>
             <button type="button" onClick={leave}>
-              Hide
+              <FiX aria-hidden /> Hide
             </button>
           </>
         )}
