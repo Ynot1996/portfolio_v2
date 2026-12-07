@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, Fraunces, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import ThemeProvider from "./components/ThemeProvider";
@@ -8,25 +8,28 @@ import { EditLoader } from "./components/edit/bridge";
 import { VisitTracker } from "./components/visits";
 import { getContent, VISITS_URL } from "./lib/content";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Font files live in app/fonts (Latin characters only). Loading them from Google at
+// build time made deployments fail at random.
+const inter = localFont({ src: "./fonts/Inter.woff2", weight: "100 900", variable: "--font-inter" });
 
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-});
+const display = localFont({ src: "./fonts/SpaceGrotesk.woff2", weight: "500 700", variable: "--font-display" });
 
 // editorial serif for big headlines
-const serif = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+const serif = localFont({
+  src: [
+    { path: "./fonts/Fraunces.woff2", weight: "400 600", style: "normal" },
+    { path: "./fonts/Fraunces-Italic.woff2", weight: "400 600", style: "italic" },
+  ],
+  adjustFontFallback: "Times New Roman",
   variable: "--font-serif",
 });
 
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const mono = localFont({
+  src: [
+    { path: "./fonts/IBMPlexMono-400.woff2", weight: "400" },
+    { path: "./fonts/IBMPlexMono-500.woff2", weight: "500" },
+    { path: "./fonts/IBMPlexMono-600.woff2", weight: "600" },
+  ],
   variable: "--font-mono",
 });
 
