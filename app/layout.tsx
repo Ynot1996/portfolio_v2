@@ -5,7 +5,8 @@ import "./globals.css";
 import ThemeProvider from "./components/ThemeProvider";
 import Nav from "./components/Nav";
 import { EditLoader } from "./components/edit/bridge";
-import { getContent } from "./lib/content";
+import { VisitTracker } from "./components/visits";
+import { getContent, VISITS_URL } from "./lib/content";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -60,6 +61,7 @@ export default async function RootLayout({
           <Nav name={profile.shortName} cv={profile.cv} />
           {children}
           <EditLoader />
+          {VISITS_URL && <VisitTracker endpoint={VISITS_URL} />}
         </ThemeProvider>
         <Analytics />
       </body>

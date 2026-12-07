@@ -1,4 +1,6 @@
 import type { IconType } from "react-icons";
+import type { Category } from "./lib/categories";
+import { byRank } from "./lib/order";
 import {
   SiPython,
   SiSharp,
@@ -145,18 +147,7 @@ export const techGroups: TechGroup[] = [
 
 /* -------------------------------- Projects ------------------------------- */
 
-export type Category =
-  | "AI & Data"
-  | "Hackathon"
-  | "Full-stack & Side"
-  | "Team & Course";
-
-export const categories: Category[] = [
-  "AI & Data",
-  "Hackathon",
-  "Full-stack & Side",
-  "Team & Course",
-];
+export type { Category };
 
 export interface ArchNode {
   label: string;
@@ -185,7 +176,9 @@ export interface Project {
   /** A project can belong to several types (e.g. an AI hackathon team build). */
   categories: Category[];
   period: string;
-  /** Most-recent month as YYYYMM — used to sort projects newest → oldest. */
+  /** Order on the site: 1 comes first; projects without one go last. */
+  rank?: number;
+  /** Most recent month as YYYYMM — used when visitors sort by date. */
   dateValue: number;
   /** Highlighted as a recommended pick (shows a star on the card). */
   featured?: boolean;
@@ -629,13 +622,12 @@ const allProjects: Project[] = [
       ],
     },
   },
-  // dateValue is earlier than the real dates on purpose: it sorts just after the first page
   {
     slug: "portfolio-cms",
     title: "Portfolio & CMS",
     categories: ["Full-stack & Side"],
     period: "Jun – Dec 2026",
-    dateValue: 202605,
+    dateValue: 202612,
     role: "Solo build",
     oneLiner: "The site you're on: a static-fast Next.js portfolio whose owner can log in and edit any project in place, backed by a headless CMS and PostgreSQL.",
     tags: ["Next.js", "TypeScript", "Payload CMS", "PostgreSQL", "Tailwind CSS", "Vercel"],
@@ -815,10 +807,24 @@ const allProjects: Project[] = [
   },
 ];
 
-// newest → oldest, so the grid always leads with the most recent work
-export const projects: Project[] = [...allProjects].sort(
-  (a, b) => b.dateValue - a.dateValue
-);
+// Most important first. The CMS has its own copy of this order (projects.rank).
+const ORDER = [
+  "multi-agent-code-repair",
+  "regulens",
+  "portfolio-cms",
+  "mypocket",
+  "flashlearn",
+  "logistics-brochure-extractor",
+  "eduinvest",
+  "life200",
+  "votive",
+  "focusedgroup",
+  "house-price-predictor",
+  "ooxx",
+];
+export const projects: Project[] = allProjects
+  .map((p) => ({ ...p, rank: ORDER.includes(p.slug) ? ORDER.indexOf(p.slug) + 1 : undefined }))
+  .sort(byRank);
 
 // Honest, verifiable numbers. The project count is derived from `projects`
 // so it never drifts out of sync when projects are added or removed.

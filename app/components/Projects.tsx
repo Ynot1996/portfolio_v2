@@ -3,25 +3,34 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { categories, type Category, type Project } from "../data";
+import type { Project } from "../data";
+import { categories, type Category } from "../lib/categories";
+import { newestFirst } from "../lib/order";
 import { EditSlot } from "./edit/bridge";
 import ProjectCard from "./ProjectCard";
 
 type Filter = "All" | Category;
 const filters: Filter[] = ["All", ...categories];
 
+// `projects` arrives in the chosen order (lib/order.ts, byRank)
+const sorts = {
+  Recommended: (list: Project[]) => list,
+  "Newest first": (list: Project[]) => [...list].sort(newestFirst),
+  "Oldest first": (list: Project[]) => [...list].sort((a, b) => newestFirst(b, a)),
+};
+type Sort = keyof typeof sorts;
+
 const PAGE_SIZE = 6; // at most six projects per page
 
 export default function Projects({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<Filter>("All");
+  const [sort, setSort] = useState<Sort>("Recommended");
   const [page, setPage] = useState(0);
 
   const filtered = useMemo(
     () =>
-      active === "All"
-        ? projects
-        : projects.filter((p) => p.categories.includes(active)),
-    [active, projects]
+      sorts[sort](active === "All" ? projects : projects.filter((p) => p.categories.includes(active))),
+    [active, projects, sort]
   );
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -53,40 +62,57 @@ export default function Projects({ projects }: { projects: Project[] }) {
         </header>
         <EditSlot action="add" type="projects" label="Add project" />
 
-        {/* filter tabs */}
-        <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
-          {filters.map((f) => {
-            const count =
-              f === "All"
-                ? projects.length
-                : projects.filter((p) => p.categories.includes(f)).length;
-            const isActive = active === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => selectFilter(f)}
-                className={[
-                  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent",
-                  isActive
-                    ? "border-accent bg-accent text-white"
-                    : "border-line bg-panel text-muted hover:border-accent/40 hover:text-ink",
-                ].join(" ")}
-              >
-                {f}
-                <span className={isActive ? "ml-1.5 text-white/70" : "ml-1.5 text-muted/60"}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+        {/* filter tabs and sorting */}
+        <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1">
+            {filters.map((f) => {
+              const count =
+                f === "All"
+                  ? projects.length
+                  : projects.filter((p) => p.categories.includes(f)).length;
+              const isActive = active === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => selectFilter(f)}
+                  className={[
+                    "shrink-0 rounded-full border px-4 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent",
+                    isActive
+                      ? "border-accent bg-accent text-white"
+                      : "border-line bg-panel text-muted hover:border-accent/40 hover:text-ink",
+                  ].join(" ")}
+                >
+                  {f}
+                  <span className={isActive ? "ml-1.5 text-white/70" : "ml-1.5 text-muted/60"}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
+            Sort by
+            <select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value as Sort);
+                setPage(0);
+              }}
+              className="rounded-full border border-line bg-panel px-3 py-2 text-sm font-medium text-ink outline-none transition-colors hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {Object.keys(sorts).map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
         </div>
 
         {/* swipeable grid */}
         <div className="relative mt-6 overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
-              key={`${active}-${current}`}
+              key={`${active}-${sort}-${current}`}
               drag="x"
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.18}
