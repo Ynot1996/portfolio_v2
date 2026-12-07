@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import EditLogin from "./EditLogin";
 
-// The owner's way in to edit mode. Not linked from anywhere on the site.
+// The owner's way in to edit mode. Reached from the © line in the footer.
 export const metadata: Metadata = {
   title: "Edit site — Tony Kang",
   robots: { index: false, follow: false },

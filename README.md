@@ -71,8 +71,9 @@ the site falls back to the copy in [`app/data.ts`](app/data.ts).
 
 There are two ways to edit, both with the CMS admin account:
 
-- **On the page** — log in at `/edit`, then click any outlined text. Buttons next to
-  projects, technologies and milestones add, delete, or open all their details.
+- **On the page** — log in at `/edit` (or click the © line in the footer), then click
+  any outlined text. Buttons next to projects, technologies and milestones add, delete,
+  or open all their details.
 - **In the admin** — `/admin`.
 
 How it works:
