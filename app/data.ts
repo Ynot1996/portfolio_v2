@@ -977,6 +977,16 @@ export const timeline: Milestone[] = [
     phase: "London",
     slug: "votive",
   },
+  {
+    year: "2026",
+    period: "Nov – Dec 2026",
+    title: "Logistics Brochure Extractor",
+    org: "Personal project",
+    description: "Turns warehouse sales brochures into a validated investment database — Claude extracts, deterministic Python checks every figure.",
+    kind: "project",
+    phase: "London",
+    slug: "logistics-brochure-extractor",
+  },
 ];
 
 export const getProject = (slug: string) =>
