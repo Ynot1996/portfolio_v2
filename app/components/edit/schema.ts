@@ -1,0 +1,205 @@
+// What can be edited, and with which control. Mirrors the collections in the
+// portfolio-cms repo (src/collections, src/globals).
+
+import { categories } from "../../data";
+import { ICONS } from "../../lib/icons";
+import type { EditType } from "../../lib/editRef";
+
+export interface Field {
+  name: string;
+  label: string;
+  kind:
+    | "text"
+    | "textarea"
+    | "url"
+    | "image"
+    | "slug"
+    | "month" // stored as the number YYYYMM
+    | "number"
+    | "color"
+    | "checkbox"
+    | "select"
+    | "project" // select of existing project slugs
+    | "multi"
+    | "tags"
+    | "group"
+    | "list";
+  options?: string[];
+  required?: boolean;
+  help?: string;
+  /** group and list only */
+  fields?: Field[];
+  /** list only: name of one row */
+  row?: string;
+  /** Form section; fields without one are always visible. */
+  section?: string;
+}
+
+const figures = (name: string, label: string): Field => ({
+  name,
+  label,
+  kind: "list",
+  row: "figure",
+  section: "Figures",
+  fields: [
+    { name: "src", label: "Image path", kind: "image", required: true },
+    { name: "alt", label: "Description for screen readers", kind: "text" },
+    { name: "caption", label: "Caption", kind: "textarea" },
+  ],
+});
+
+export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
+  profile: {
+    name: "profile",
+    fields: [
+      { name: "name", label: "Full name", kind: "text", required: true },
+      { name: "shortName", label: "Display name", kind: "text", required: true },
+      { name: "role", label: "Role", kind: "text" },
+      { name: "intro", label: "Intro", kind: "textarea" },
+      { name: "location", label: "Location", kind: "text" },
+      { name: "status", label: "Status", kind: "text" },
+      { name: "email", label: "Email", kind: "text" },
+      { name: "github", label: "GitHub", kind: "url" },
+      { name: "linkedin", label: "LinkedIn", kind: "url" },
+    ],
+  },
+  projects: {
+    name: "project",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      { name: "slug", label: "Page address", kind: "slug", required: true, help: "The page lives at /projects/<address>." },
+      { name: "categories", label: "Types", kind: "multi", options: categories, required: true },
+      { name: "dateValue", label: "Sort month", kind: "month", required: true, help: "Newest projects come first." },
+      { name: "period", label: "Timeline text", kind: "text", help: "e.g. Jun 2026, or 2023 – 2026" },
+      { name: "oneLiner", label: "Summary", kind: "textarea" },
+      { name: "role", label: "Role", kind: "text" },
+      { name: "tags", label: "Stack", kind: "tags" },
+      { name: "featured", label: "Recommended pick (star on the card)", kind: "checkbox" },
+      { name: "metric", label: "Highlight", kind: "text" },
+      { name: "award", label: "Award", kind: "text", help: "Also shows a “1st” badge on the card." },
+      {
+        name: "story",
+        label: "Story",
+        kind: "group",
+        section: "Story",
+        fields: [
+          { name: "background", label: "Background", kind: "textarea" },
+          { name: "challenge", label: "The challenge", kind: "textarea" },
+          { name: "approach", label: "Approach", kind: "textarea" },
+          { name: "outcome", label: "Outcome", kind: "textarea" },
+        ],
+      },
+      { name: "repo", label: "Source code", kind: "url", section: "Links" },
+      { name: "repoNote", label: "Note when the code isn't public", kind: "text", section: "Links" },
+      { name: "live", label: "Live demo", kind: "url", section: "Links" },
+      {
+        name: "imagePath",
+        label: "Image path",
+        kind: "image",
+        section: "Image",
+        help: "A file in the site's public folder, e.g. /images/projects/votive.png",
+      },
+      { name: "imageFit", label: "Image fit", kind: "select", options: ["cover", "contain", "fill"], section: "Image" },
+      {
+        name: "architecture",
+        label: "System architecture",
+        kind: "group",
+        section: "Architecture",
+        fields: [
+          { name: "summary", label: "Summary", kind: "textarea" },
+          {
+            name: "layers",
+            label: "Layers",
+            kind: "list",
+            row: "layer",
+            fields: [
+              { name: "title", label: "Layer", kind: "text", required: true },
+              {
+                name: "nodes",
+                label: "Boxes",
+                kind: "list",
+                row: "box",
+                fields: [
+                  { name: "label", label: "Box", kind: "text", required: true },
+                  { name: "sub", label: "Small text", kind: "text" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      figures("howItWorks", "How it works"),
+      figures("results", "Results"),
+    ],
+  },
+  "tech-stacks": {
+    name: "group",
+    fields: [
+      { name: "category", label: "Group name", kind: "text", required: true },
+      { name: "order", label: "Position", kind: "number", help: "Lowest number first." },
+      {
+        name: "items",
+        label: "Technologies",
+        kind: "list",
+        row: "technology",
+        fields: [
+          { name: "name", label: "Name", kind: "text", required: true },
+          {
+            name: "iconKey",
+            label: "Icon",
+            kind: "select",
+            options: Object.keys(ICONS),
+            help: "Left empty, a matching icon is used if there is one, otherwise the first two letters.",
+          },
+          { name: "color", label: "Icon colour", kind: "color" },
+        ],
+      },
+    ],
+  },
+  milestones: {
+    name: "milestone",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      { name: "org", label: "Organisation", kind: "text" },
+      { name: "period", label: "Dates", kind: "text", help: "e.g. Jan – Apr 2026" },
+      {
+        name: "phase",
+        label: "Chapter",
+        kind: "select",
+        options: ["Finance & economics", "Foundation", "Birmingham", "London"],
+        required: true,
+      },
+      {
+        name: "kind",
+        label: "Kind",
+        kind: "select",
+        options: ["education", "work", "project", "award", "milestone"],
+        required: true,
+      },
+      { name: "slug", label: "Links to project", kind: "project" },
+      { name: "order", label: "Position", kind: "number", help: "Oldest first, within its chapter." },
+    ],
+  },
+};
+
+const isRowKey = (segment: string) => /^(\d+|#.+)$/.test(segment);
+
+/** The field a path like "architecture.layers.0.title" ends at. */
+export function fieldAt(type: EditType, path: string): Field {
+  let field: Field | undefined;
+  let fields: Field[] | undefined = SCHEMA[type].fields;
+  for (const segment of path.split(".")) {
+    if (isRowKey(segment)) continue;
+    field = fields?.find((f) => f.name === segment);
+    fields = field?.fields;
+  }
+  if (!field) throw new Error(`No editable field at ${type} ${path}`);
+  return field;
+}
+
+/** The registered icon whose name matches a technology, e.g. "Docker" → SiDocker. */
+export function guessIcon(name: string): string | undefined {
+  const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const want = plain(name);
+  return Object.keys(ICONS).find((k) => plain(k.replace(/^(Si|Fa|Tb|Vsc)/, "")) === want);
+}

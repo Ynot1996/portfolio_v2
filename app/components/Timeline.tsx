@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   animate,
@@ -14,8 +14,9 @@ import {
 } from "framer-motion";
 import { FiBriefcase, FiBookOpen, FiCpu, FiAward, FiZap, FiArrowUpRight } from "react-icons/fi";
 import type { IconType } from "react-icons";
-import { timeline, type Milestone, type MilestoneKind, type Phase } from "../data";
-import Footer from "./Footer";
+import type { Milestone, MilestoneKind, Phase } from "../data";
+import { editAttr } from "../lib/editRef";
+import { EditSlot } from "./edit/bridge";
 import { SideF1, TopF1 } from "./journey/cars";
 import { LANDMARKS, PHASE_STYLE, PhaseIcon, SceneryDefs } from "./journey/scenery";
 
@@ -35,12 +36,6 @@ const phaseMeta: Record<Phase, { label: string; text: string; varName: string }>
   London: { label: "London · new chapter", text: "text-up", varName: "--up" },
 };
 
-const groups = phaseOrder.map((ph) => ({
-  phase: ph,
-  items: timeline.filter((m) => m.phase === ph),
-}));
-const flat = groups.flatMap((g) => g.items);
-
 /* ------------------------------ Node card -------------------------------- */
 const LIT_SHADOW =
   "0 0 0 2px rgb(var(--accent) / 0.7), 0 18px 48px -10px rgb(var(--accent) / 0.6)";
@@ -48,6 +43,7 @@ const LIT_SHADOW =
 function Card({ m, lit = false, onDrive }: { m: Milestone; lit?: boolean; onDrive?: () => void }) {
   const Icon = kindIcon[m.kind];
   const meta = phaseMeta[m.phase];
+  const edit = (path: string) => editAttr("milestones", m.id, path);
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -63,13 +59,13 @@ function Card({ m, lit = false, onDrive }: { m: Milestone; lit?: boolean; onDriv
       ].join(" ")}
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] text-muted">{m.period}</span>
+        <span {...edit("period")} className="font-mono text-[11px] text-muted">{m.period}</span>
         <Icon className={`h-4 w-4 ${lit ? "text-accent" : meta.text}`} aria-hidden />
       </div>
-      <h3 className="mt-2 font-display text-sm font-semibold leading-snug tracking-tight text-ink">
+      <h3 {...edit("title")} className="mt-2 font-display text-sm font-semibold leading-snug tracking-tight text-ink">
         {m.title}
       </h3>
-      <p className="mt-0.5 text-xs text-muted">{m.org}</p>
+      <p {...edit("org")} className="mt-0.5 text-xs text-muted">{m.org}</p>
       {m.slug && (
         <Link
           href={`/projects/${m.slug}`}
@@ -79,6 +75,7 @@ function Card({ m, lit = false, onDrive }: { m: Milestone; lit?: boolean; onDriv
           Case study <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       )}
+      <EditSlot action="item" type="milestones" id={m.id} label={m.title} />
     </motion.div>
   );
 }
@@ -115,68 +112,80 @@ const seg = (p: Piece) =>
     : `C ${p.pts[1].x} ${p.pts[1].y}, ${p.pts[2].x} ${p.pts[2].y}, ${p.pts[3].x} ${p.pts[3].y}`;
 const pieceD = (p: Piece) => `M ${p.pts[0].x} ${p.pts[0].y} ${seg(p)}`;
 
-// layout: boustrophedon rows of PER_ROW stops
-const rowCount = Math.ceil(flat.length / PER_ROW);
-const rows: { y: number; ltr: boolean; idx: number[] }[] = [];
-const pos: Pt[] = [];
-{
-  let col = 0;
-  for (let r = 0; r < rowCount; r++) {
-    const ltr = r % 2 === 0;
-    const idx: number[] = [];
-    const y = Y0 + HEAD + r * ROWGAP;
-    flat.slice(r * PER_ROW, (r + 1) * PER_ROW).forEach((_, k) => {
-      if (k > 0) col += ltr ? 1 : -1;
-      idx.push(r * PER_ROW + k);
-      pos.push({ x: START + col * COLGAP, y });
-    });
-    rows.push({ y, ltr, idx });
-  }
-}
-const W = START * 2 + Math.max(...pos.map((p) => p.x - START)) ;
-const H = Y0 + HEAD + (rowCount - 1) * ROWGAP + 220;
+// Everything drawn on the page that depends on which milestones there are.
+// `timeline` is never empty: content.ts falls back to data.ts.
+function buildRoute(timeline: Milestone[]) {
+  const groups = phaseOrder
+    .map((phase) => ({ phase, items: timeline.filter((m) => m.phase === phase) }))
+    .filter((g) => g.items.length);
+  const flat = groups.flatMap((g) => g.items);
 
-// road pieces, each owned by one phase (split halfway between stops)
-const pieces: Piece[] = [];
-{
-  const lead = 46;
-  const first = pos[0];
-  pieces.push({ phase: flat[0].phase, pts: [{ x: first.x - lead, y: first.y }, first] });
-  for (let i = 0; i < flat.length - 1; i++) {
-    const a = pos[i], b = pos[i + 1];
-    if (a.y === b.y) {
-      const m = mid(a, b);
-      pieces.push({ phase: flat[i].phase, pts: [a, m] });
-      pieces.push({ phase: flat[i + 1].phase, pts: [m, b] });
-    } else {
-      const out = rows.find((r) => r.y === a.y)!.ltr ? 1 : -1;
-      const k = BEND * (4 / 3) * out;
-      const [h1, h2] = splitCubic([a, { x: a.x + k, y: a.y }, { x: a.x + k, y: b.y }, b]);
-      pieces.push({ phase: flat[i].phase, pts: h1 });
-      pieces.push({ phase: flat[i + 1].phase, pts: h2 });
+  // layout: boustrophedon rows of PER_ROW stops
+  const rowCount = Math.ceil(flat.length / PER_ROW);
+  const rows: { y: number; ltr: boolean; idx: number[] }[] = [];
+  const pos: Pt[] = [];
+  {
+    let col = 0;
+    for (let r = 0; r < rowCount; r++) {
+      const ltr = r % 2 === 0;
+      const idx: number[] = [];
+      const y = Y0 + HEAD + r * ROWGAP;
+      flat.slice(r * PER_ROW, (r + 1) * PER_ROW).forEach((_, k) => {
+        if (k > 0) col += ltr ? 1 : -1;
+        idx.push(r * PER_ROW + k);
+        pos.push({ x: START + col * COLGAP, y });
+      });
+      rows.push({ y, ltr, idx });
     }
   }
-  const last = pos[pos.length - 1];
-  const lastLtr = rows[rows.length - 1].ltr;
-  pieces.push({ phase: flat[flat.length - 1].phase, pts: [last, { x: last.x + (lastLtr ? lead : -lead), y: last.y }] });
-}
-const ROUTE = `M ${pieces[0].pts[0].x} ${pieces[0].pts[0].y} ${pieces.map(seg).join(" ")}`;
+  const W = START * 2 + Math.max(...pos.map((p) => p.x - START));
+  const H = Y0 + HEAD + (rowCount - 1) * ROWGAP + 220;
 
-// roadside landmarks: a small scene in the gap between each pair of
-// neighbouring stops on a row; each phase uses its scenes in order
-const sights: { phase: Phase; x: number; y: number; k: number }[] = [];
-{
-  const used: Partial<Record<Phase, number>> = {};
-  rows.forEach((row) => {
-    row.idx.slice(1).forEach((i) => {
-      const phase = flat[i].phase;
-      const k = used[phase] ?? 0;
-      if (k >= LANDMARKS[phase].length) return;
-      used[phase] = k + 1;
-      sights.push({ phase, x: (pos[i - 1].x + pos[i].x) / 2, y: row.y, k });
+  // road pieces, each owned by one phase (split halfway between stops)
+  const pieces: Piece[] = [];
+  {
+    const lead = 46;
+    const first = pos[0];
+    pieces.push({ phase: flat[0].phase, pts: [{ x: first.x - lead, y: first.y }, first] });
+    for (let i = 0; i < flat.length - 1; i++) {
+      const a = pos[i], b = pos[i + 1];
+      if (a.y === b.y) {
+        const m = mid(a, b);
+        pieces.push({ phase: flat[i].phase, pts: [a, m] });
+        pieces.push({ phase: flat[i + 1].phase, pts: [m, b] });
+      } else {
+        const out = rows.find((r) => r.y === a.y)!.ltr ? 1 : -1;
+        const k = BEND * (4 / 3) * out;
+        const [h1, h2] = splitCubic([a, { x: a.x + k, y: a.y }, { x: a.x + k, y: b.y }, b]);
+        pieces.push({ phase: flat[i].phase, pts: h1 });
+        pieces.push({ phase: flat[i + 1].phase, pts: h2 });
+      }
+    }
+    const last = pos[pos.length - 1];
+    const lastLtr = rows[rows.length - 1].ltr;
+    pieces.push({ phase: flat[flat.length - 1].phase, pts: [last, { x: last.x + (lastLtr ? lead : -lead), y: last.y }] });
+  }
+  const ROUTE = `M ${pieces[0].pts[0].x} ${pieces[0].pts[0].y} ${pieces.map(seg).join(" ")}`;
+
+  // roadside landmarks: a small scene in the gap between each pair of
+  // neighbouring stops on a row; each phase uses its scenes in order
+  const sights: { phase: Phase; x: number; y: number; k: number }[] = [];
+  {
+    const used: Partial<Record<Phase, number>> = {};
+    rows.forEach((row) => {
+      row.idx.slice(1).forEach((i) => {
+        const phase = flat[i].phase;
+        const k = used[phase] ?? 0;
+        if (k >= LANDMARKS[phase].length) return;
+        used[phase] = k + 1;
+        sights.push({ phase, x: (pos[i - 1].x + pos[i].x) / 2, y: row.y, k });
+      });
     });
-  });
+  }
+
+  return { groups, flat, rows, pos, W, H, pieces, ROUTE, sights };
 }
+type Route = ReturnType<typeof buildRoute>;
 
 function Kerb({ d, phase }: { d: string; phase: Phase }) {
   const k = PHASE_STYLE[phase].kerb;
@@ -195,7 +204,8 @@ function Kerb({ d, phase }: { d: string; phase: Phase }) {
   );
 }
 
-function SideSnake() {
+function SideSnake({ route }: { route: Route }) {
+  const { flat, rows, pos, W, H, pieces, ROUTE, sights } = route;
   const wrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const carRef = useRef<SVGGElement>(null);
@@ -268,11 +278,15 @@ function SideSnake() {
       return best.l;
     });
     geo.current = { total, samples, stops };
-    s.set(stops[0]);
-    place(stops[0]);
-    setActive(0);
+    // first run: park at the start; after an edit: stay where the car was
+    const at = Math.min(targetIdx.current, stops.length - 1);
+    targetIdx.current = at;
+    controls.current?.stop();
+    s.set(stops[at]);
+    place(stops[at]);
+    setActive(at);
     setReady(true);
-  }, [s, place]);
+  }, [s, place, pos]);
 
   const driveTo = useCallback(
     (idx: number) => {
@@ -499,7 +513,7 @@ function SideSnake() {
         {/* cards hanging below each stop */}
         {flat.map((m, i) => (
           <div
-            key={m.title}
+            key={m.id ?? m.title}
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
@@ -511,7 +525,7 @@ function SideSnake() {
         ))}
       </div>
       <p className="sr-only" aria-live="polite">
-        {active !== null ? `Stopped at ${flat[active].title}, ${flat[active].period}` : ""}
+        {active !== null && flat[active] ? `Stopped at ${flat[active].title}, ${flat[active].period}` : ""}
       </p>
     </div>
   );
@@ -531,7 +545,7 @@ function kerbGradient(colors: string[]) {
   return `repeating-linear-gradient(to bottom, ${stops})`;
 }
 
-function TopRoad() {
+function TopRoad({ groups }: { groups: Route["groups"] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const centres = useRef<number[]>([]);
@@ -610,7 +624,7 @@ function TopRoad() {
                 {g.items.map((m) => {
                   const i = ++idx;
                   return (
-                    <li key={m.title} ref={(el) => { itemRefs.current[i] = el; }} className="relative">
+                    <li key={m.id ?? m.title} ref={(el) => { itemRefs.current[i] = el; }} className="relative">
                       <span
                         aria-hidden
                         className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full ring-2 ring-white"
@@ -629,7 +643,8 @@ function TopRoad() {
   );
 }
 
-export default function Timeline() {
+export default function Timeline({ timeline, children }: { timeline: Milestone[]; children?: React.ReactNode }) {
+  const route = useMemo(() => buildRoute(timeline), [timeline]);
   return (
     <section id="journey" className="border-t border-line bg-panel2/40 py-20 sm:py-28">
       <div className="mx-auto w-full max-w-content px-5 sm:px-8">
@@ -645,14 +660,15 @@ export default function Timeline() {
             pivot, an MSc in Birmingham, and now a new start in London. Take the wheel.
           </p>
         </header>
+        <EditSlot action="add" type="milestones" label="Add milestone" />
       </div>
 
       <div className="mt-10">
-        <SideSnake />
-        <TopRoad />
+        <SideSnake route={route} />
+        <TopRoad groups={route.groups} />
       </div>
 
-      <Footer />
+      {children}
     </section>
   );
 }

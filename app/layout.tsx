@@ -4,6 +4,8 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import ThemeProvider from "./components/ThemeProvider";
 import Nav from "./components/Nav";
+import { EditLoader } from "./components/edit/bridge";
+import { getContent } from "./lib/content";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -41,11 +43,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { profile } = await getContent();
   return (
     <html
       lang="en"
@@ -54,8 +57,9 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased">
         <ThemeProvider>
-          <Nav />
+          <Nav name={profile.shortName} cv={profile.cv} />
           {children}
+          <EditLoader />
         </ThemeProvider>
         <Analytics />
       </body>

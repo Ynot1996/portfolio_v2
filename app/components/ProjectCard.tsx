@@ -6,9 +6,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { FiArrowUpRight, FiAward, FiExternalLink, FiStar } from "react-icons/fi";
 import type { Project } from "../data";
+import { editAttr } from "../lib/editRef";
+import { EditSlot } from "./edit/bridge";
 
 const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
   function ProjectCard({ project }, ref) {
+    const edit = (path: string) => editAttr("projects", project.id, path);
     return (
       <motion.div
         ref={ref}
@@ -40,6 +43,7 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <span
+              {...edit("categories")}
               className={[
                 "absolute left-3 right-3 top-3 flex flex-nowrap gap-1.5",
                 project.featured || project.award ? "pr-9" : "",
@@ -68,18 +72,18 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
                 <FiStar className="h-3.5 w-3.5 fill-current" aria-hidden />
               </span>
             ) : null}
-            <h3 className="absolute inset-x-4 bottom-3 font-display text-xl font-semibold tracking-tight text-white">
+            <h3 {...edit("title")} className="absolute inset-x-4 bottom-3 font-display text-xl font-semibold tracking-tight text-white">
               {project.title}
             </h3>
           </Link>
 
           {/* body */}
           <div className="flex flex-1 flex-col p-5">
-            <p className="text-sm leading-relaxed text-muted line-clamp-3">
+            <p {...edit("oneLiner")} className="text-sm leading-relaxed text-muted line-clamp-3">
               {project.oneLiner}
             </p>
 
-            <ul className="mt-4 flex flex-wrap gap-2 pb-1">
+            <ul {...edit("tags")} className="mt-4 flex flex-wrap gap-2 pb-1">
               {project.tags.slice(0, 4).map((t) => (
                 <li
                   key={t}
@@ -91,7 +95,7 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
             </ul>
 
             <div className="mt-auto flex items-center justify-between border-t border-line pt-4">
-              <span className="font-mono text-[11px] uppercase tracking-wide text-muted">
+              <span {...edit("period")} className="font-mono text-[11px] uppercase tracking-wide text-muted">
                 {project.period}
               </span>
               <div className="flex items-center gap-3">
@@ -114,6 +118,7 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
                 </Link>
               </div>
             </div>
+            <EditSlot action="item" type="projects" id={project.id} label={project.title} />
           </div>
         </div>
       </motion.div>

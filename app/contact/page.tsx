@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FiDownload, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 import { getContent } from "../lib/content";
+import { editAttr } from "../lib/editRef";
 import Footer from "../components/Footer";
 
 export const metadata: Metadata = {
@@ -33,7 +34,7 @@ export default async function ContactPage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-medium text-bg outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <FiMail className="h-4 w-4" aria-hidden />
-                {profile.email}
+                <span {...editAttr("profile", profile.id, "email")}>{profile.email}</span>
               </a>
               <a
                 href={profile.cv}
