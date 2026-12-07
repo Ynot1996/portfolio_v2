@@ -90,7 +90,16 @@ How it works:
   [`schema.ts`](app/components/edit/schema.ts) and put `editAttr(...)` on the element
   that shows it.
 
+Projects follow the **Position** set in the CMS. Visitors can switch to newest or oldest first.
+
 Section headings, the hero numbers and the contact page text are still in the code.
+
+## Visits
+
+The homepage total and the visit numbers in `/dashboard` come from the CMS
+(`portfolio-cms`, `src/visits.ts`). No cookies are used, and browsers logged in to edit are
+not counted. `/dashboard` opens with the same login as `/edit`; `DASHBOARD_PASSWORD` still
+works but shows only the GitHub numbers.
 
 ## Live project metrics
 

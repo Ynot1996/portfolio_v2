@@ -7,7 +7,9 @@ import LoginForm from "../components/edit/LoginForm";
 
 function startEditing() {
   localStorage.setItem(EDITOR_FLAG, "on");
-  window.location.assign("/"); // full load, so the editor starts
+  // the dashboard sends people here to log in; anything else starts on the homepage
+  const next = new URLSearchParams(window.location.search).get("next");
+  window.location.assign(next === "/dashboard" ? next : "/"); // full load, so the editor starts
 }
 
 export default function EditLogin() {

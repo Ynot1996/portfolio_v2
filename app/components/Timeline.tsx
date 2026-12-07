@@ -384,16 +384,6 @@ function SideSnake({ route }: { route: Route }) {
 
   return (
     <div ref={wrapRef} className="no-scrollbar hidden overflow-x-auto px-5 pb-4 sm:px-8 lg:block">
-      <p className="mx-auto mb-5 flex w-fit items-center gap-3 rounded-full border border-line bg-panel px-4 py-1.5 font-mono text-[11px] text-muted">
-        <span>
-          <kbd className="rounded border border-line bg-panel2 px-1.5">←</kbd>{" "}
-          <kbd className="rounded border border-line bg-panel2 px-1.5">→</kbd> drive
-        </span>
-        <span aria-hidden>·</span>
-        <span>drag the car</span>
-        <span aria-hidden>·</span>
-        <span>click a card</span>
-      </p>
       <div className="relative mx-auto" style={{ width: W, height: H }}>
         <svg ref={svgRef} width={W} height={H} className="absolute inset-0" fill="none">
           <defs>

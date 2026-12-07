@@ -8,18 +8,22 @@ import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiDownload } from "react-ico
 import type { Stat, Profile } from "../data";
 import { editAttr } from "../lib/editRef";
 import { EditSlot } from "./edit/bridge";
+import { useVisitTotal } from "./visits";
 
-/* count-up for stat chips */
+/* count-up for stat chips: from 0 at first, then from the number on show */
 function useCountUp(target: number, active: boolean, duration = 1100) {
   const [val, setVal] = useState(0);
+  const shown = useRef(0);
   useEffect(() => {
     if (!active) return;
     let raf = 0;
     const start = performance.now();
+    const from = shown.current;
     const tick = (now: number) => {
       const p = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(target * eased));
+      shown.current = Math.round(from + (target - from) * eased);
+      setVal(shown.current);
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -42,7 +46,25 @@ function StatChip({ stat, active }: { stat: Stat; active: boolean }) {
   );
 }
 
-export default function Hero({ profile, stats }: { profile: Profile; stats: Stat[] }) {
+interface Visits {
+  endpoint: string;
+  total: number;
+}
+
+function VisitChip({ visits, active, live }: { visits: Visits; active: boolean; live: boolean }) {
+  const value = useCountUp(useVisitTotal(visits.endpoint, visits.total, live), active);
+  return (
+    <div className="col-span-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 backdrop-blur-sm sm:col-span-1">
+      <div className="font-mono text-2xl font-semibold tabular-nums text-white">{value.toLocaleString("en-GB")}</div>
+      <div className="mt-1 flex items-center gap-1.5 text-xs text-white/60">
+        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+        Total visits
+      </div>
+    </div>
+  );
+}
+
+export default function Hero({ profile, stats, visits }: { profile: Profile; stats: Stat[]; visits: Visits | null }) {
   const edit = (field: keyof Profile) => editAttr("profile", profile.id, field);
   const socials = [
     { label: "GitHub", href: profile.github, Icon: FiGithub },
@@ -56,6 +78,7 @@ export default function Hero({ profile, stats }: { profile: Profile; stats: Stat
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const inView = realInView || mounted;
+  const onScreen = useInView(ref); // only refresh the visit total while it can be seen
 
   return (
     <section id="top" className="snap-section relative overflow-hidden">
@@ -166,11 +189,12 @@ export default function Hero({ profile, stats }: { profile: Profile; stats: Stat
           initial={{ opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.28 }}
-          className="mt-12 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4"
+          className={`mt-12 grid grid-cols-2 gap-3 ${visits ? "max-w-3xl sm:grid-cols-5" : "max-w-2xl sm:grid-cols-4"}`}
         >
           {stats.map((s) => (
             <StatChip key={s.label} stat={s} active={inView} />
           ))}
+          {visits && <VisitChip visits={visits} active={inView} live={onScreen} />}
         </motion.div>
 
         <a

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FiArrowLeft, FiLogOut } from "react-icons/fi";
 import { getOwnerMetrics } from "../lib/metrics";
+import { getContent, VISITS_URL } from "../lib/content";
 import OwnerMetrics from "../components/OwnerMetrics";
+import Traffic from "../components/Traffic";
 
 export const metadata: Metadata = {
   title: "Owner dashboard",
@@ -14,14 +16,14 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  const data = await getOwnerMetrics();
+  const [data, { projects }] = await Promise.all([getOwnerMetrics(), getContent()]);
   const updated = new Date(data.generatedAt).toLocaleString("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
   });
 
   return (
-    <main className="mx-auto max-w-content px-5 py-12 sm:px-8 sm:py-16">
+    <main className="mx-auto max-w-content px-5 pb-16 pt-24 sm:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
@@ -44,15 +46,27 @@ export default async function Dashboard() {
         <h1 className="mt-2 font-serif text-4xl font-light tracking-tight">
           Every project, every metric
         </h1>
-        <p className="mt-3 text-sm text-muted">
-          Full GitHub reach across all repos — including private ones — refreshed hourly.
-          Updated {updated}.
-        </p>
       </header>
 
-      <div className="mt-10">
+      <section className="mt-10">
+        <h2 className="mb-4 font-display text-xl font-semibold tracking-tight">Visits</h2>
+        {VISITS_URL ? (
+          <Traffic
+            projects={projects.map(({ slug, title, live }) => ({ slug, title, live }))}
+            scriptUrl={`${VISITS_URL}/script.js`}
+          />
+        ) : (
+          <p className="text-sm text-muted">Set CMS_URL to count visits.</p>
+        )}
+      </section>
+
+      <section className="mt-14">
+        <h2 className="font-display text-xl font-semibold tracking-tight">GitHub</h2>
+        <p className="mb-4 mt-1 text-sm text-muted">
+          How people use the code, across all repos including private ones. Refreshed hourly, last at {updated}.
+        </p>
         <OwnerMetrics data={data} />
-      </div>
+      </section>
     </main>
   );
 }

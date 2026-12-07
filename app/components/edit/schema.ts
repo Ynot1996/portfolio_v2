@@ -1,7 +1,7 @@
 // What can be edited, and with which control. Mirrors the collections in the
 // portfolio-cms repo (src/collections, src/globals).
 
-import { categories } from "../../data";
+import { categories } from "../../lib/categories";
 import { ICONS } from "../../lib/icons";
 import type { EditType } from "../../lib/editRef";
 
@@ -69,7 +69,8 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
       { name: "title", label: "Title", kind: "text", required: true },
       { name: "slug", label: "Page address", kind: "slug", required: true, help: "The page lives at /projects/<address>." },
       { name: "categories", label: "Types", kind: "multi", options: categories, required: true },
-      { name: "dateValue", label: "Sort month", kind: "month", required: true, help: "Newest projects come first." },
+      { name: "rank", label: "Position", kind: "number", help: "1 comes first. Left empty, it goes after the numbered ones." },
+      { name: "dateValue", label: "Month", kind: "month", required: true, help: "The latest month, used when visitors sort by date." },
       { name: "period", label: "Timeline text", kind: "text", help: "e.g. Jun 2026, or 2023 – 2026" },
       { name: "oneLiner", label: "Summary", kind: "textarea" },
       { name: "role", label: "Role", kind: "text" },

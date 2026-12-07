@@ -5,7 +5,7 @@
 //                 Used by the homepage "Project reach" section.
 //   • Owner   — getOwnerMetrics()   → every tracked repo incl. PRIVATE ones,
 //                 with the full metric set + referrers. Used by /dashboard
-//                 (password-gated). Private repos are never returned publicly.
+//                 (login required). Private repos are never returned publicly.
 //
 // - Stars / forks / watchers / issues come from the public repo endpoint.
 // - 14-day traffic (views, visitors, clones) and referrers need a token with
@@ -15,6 +15,7 @@
 // a failed repo simply omits those numbers rather than breaking the page.
 
 import { projects } from "../data";
+import { getContent } from "./content";
 
 const GITHUB_API = "https://api.github.com";
 const REVALIDATE_SECONDS = 3600;
@@ -202,7 +203,8 @@ export function getPublicMetrics(): Promise<MetricsSummary> {
 }
 
 /** Owner view — every tracked repo incl. private (via `metricsRepo`), full set. */
-export function getOwnerMetrics(): Promise<MetricsSummary> {
+export async function getOwnerMetrics(): Promise<MetricsSummary> {
+  const { projects } = await getContent();
   const tracked = projects
     .filter((p) => Boolean(p.repo || p.metricsRepo))
     .map((p) => ({

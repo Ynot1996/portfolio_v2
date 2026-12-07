@@ -3,14 +3,21 @@ export const EDITOR_CSS = `
 html[data-editing] [data-edit] { outline: 1px dashed rgb(var(--accent) / .75); outline-offset: 3px; border-radius: 3px; cursor: text; }
 html[data-editing] [data-edit]:hover { outline: 2px solid rgb(var(--accent)); background-color: rgb(var(--accent) / .16); }
 html[data-editing] [data-edit]:empty::before { content: "+ Add text"; opacity: .65; font-style: italic; }
-html[data-editing] body { padding-bottom: 72px; }
 
 .ed-bar, .ed-pop, .ed-dialog, .ed-toast { font-family: var(--font-inter), system-ui, sans-serif; color: rgb(var(--ink)); background: rgb(var(--panel)); border: 1px solid rgb(var(--line)); box-shadow: 0 16px 48px -12px rgb(0 0 0 / .45); }
-.ed-bar { position: fixed; z-index: 60; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 14px; font-size: 13px; white-space: nowrap; }
-.ed-bar a, .ed-bar button { padding: 8px 12px; border-radius: 9px; color: rgb(var(--muted)); }
+.ed-bar { position: fixed; z-index: 60; bottom: 16px; left: 16px; display: flex; gap: 2px; padding: 5px; border-radius: 14px; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+.ed-bar a, .ed-bar button { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 62px; padding: 9px 2px; border-radius: 9px; color: rgb(var(--muted)); }
 .ed-bar a:hover, .ed-bar button:hover { color: rgb(var(--ink)); background: rgb(var(--panel-2)); }
 .ed-bar button[aria-pressed=true], .ed-bar button[aria-pressed=true]:hover { color: #fff; background: #7c3aed; }
-.ed-toast { position: fixed; z-index: 61; bottom: 76px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100vw - 32px); }
+.ed-bar svg { width: 17px; height: 17px; }
+/* a rail in the left margin where the page has one, otherwise bottom left */
+@media (min-width: 1280px) {
+  .ed-bar { flex-direction: column; left: 6px; top: 50%; bottom: auto; transform: translateY(-50%); }
+}
+@media (max-width: 1279px) {
+  html[data-editing] body { padding-bottom: 84px; }
+}
+.ed-toast { position: fixed; z-index: 61; bottom: 88px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100vw - 32px); }
 .ed-toast a { color: rgb(var(--accent)); text-decoration: underline; margin-left: 8px; }
 
 .ed-slot { display: inline-flex; gap: 6px; font-family: var(--font-inter), system-ui, sans-serif; letter-spacing: 0; text-transform: none; }

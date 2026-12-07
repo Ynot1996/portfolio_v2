@@ -1,5 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authToken, DASH_COOKIE } from "./app/lib/dashAuth";
+import { authToken, CMS_COOKIE, DASH_COOKIE } from "./app/lib/dashAuth";
+
+async function hasCmsLogin(req: NextRequest): Promise<boolean> {
+  const token = req.cookies.get(CMS_COOKIE)?.value;
+  const cms = process.env.CMS_URL?.replace(/\/$/, "");
+  if (!token || !cms) return false;
+  try {
+    const res = await fetch(`${cms}/api/users/me`, { headers: { Authorization: `JWT ${token}` }, cache: "no-store" });
+    return res.ok && Boolean((await res.json()).user);
+  } catch {
+    return false;
+  }
+}
 
 // Two jobs:
 //
@@ -7,8 +19,8 @@ import { authToken, DASH_COOKIE } from "./app/lib/dashAuth";
 //    refreshes the site after a change. Reads are proxied by next.config.mjs.
 //
 // 2. Protects the owner-only /dashboard. The login page stays reachable so
-//    the owner can authenticate; everything else under /dashboard requires a
-//    valid cookie derived from DASHBOARD_PASSWORD.
+//    the owner can authenticate; everything else under /dashboard requires
+//    the CMS login, or a valid cookie derived from DASHBOARD_PASSWORD.
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -23,6 +35,8 @@ export async function middleware(req: NextRequest) {
 
   if (pathname.startsWith("/dashboard/login")) return NextResponse.next();
 
+  if (await hasCmsLogin(req)) return NextResponse.next();
+
   const password = process.env.DASHBOARD_PASSWORD;
   const redirect = (reason: string) => {
     const url = req.nextUrl.clone();
@@ -35,7 +49,7 @@ export async function middleware(req: NextRequest) {
 
   const cookie = req.cookies.get(DASH_COOKIE)?.value;
   const expected = await authToken(password);
-  if (!cookie || cookie !== expected) return redirect("1");
+  if (cookie !== expected) return redirect(cookie ? "1" : "0");
 
   return NextResponse.next();
 }

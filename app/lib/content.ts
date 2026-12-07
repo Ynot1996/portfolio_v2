@@ -10,6 +10,7 @@
 
 import * as fallback from "../data";
 import { iconKeyOf } from "./icons";
+import { byRank } from "./order";
 import type { Architecture, Milestone, Profile, Project, ResultFigure, Stat, TechGroup } from "../data";
 
 const CMS_URL = (process.env.CMS_URL || "").replace(/\/$/, "");
@@ -82,6 +83,8 @@ function toProject(d: Doc): Project {
     categories: (d.categories as Project["categories"]) ?? [],
     period: (d.period as string) ?? "",
     dateValue: (d.dateValue as number) ?? 0,
+    // a CMS from before the rank field existed doesn't send it
+    rank: "rank" in d ? ((d.rank as number) ?? undefined) : fallback.projects.find((p) => p.slug === d.slug)?.rank,
     featured: Boolean(d.featured),
     role: (d.role as string) ?? "",
     oneLiner: (d.oneLiner as string) ?? "",
@@ -162,7 +165,7 @@ export async function getContent(): Promise<SiteContent> {
 
   if (!projects?.docs?.length) return FALLBACK;
 
-  const projectList = projects.docs.map(toProject).sort((a, b) => b.dateValue - a.dateValue);
+  const projectList = projects.docs.map(toProject).sort(byRank);
 
   const techGroups: TechGroup[] = stacks?.docs?.length
     ? stacks.docs.map((g) => ({
@@ -201,6 +204,20 @@ export async function getContent(): Promise<SiteContent> {
     stats: withStats(projectList),
     source: "cms",
   };
+}
+
+/** Where visits are counted, and the total so far. Null without a CMS that counts them. */
+export const VISITS_URL = CMS_URL ? `${CMS_URL}/api/visits` : null;
+
+export async function getVisits(): Promise<{ endpoint: string; total: number } | null> {
+  if (!VISITS_URL) return null;
+  try {
+    const res = await fetch(VISITS_URL, { next: { revalidate: REVALIDATE } });
+    const total = res.ok ? (await res.json()).total : null;
+    return typeof total === "number" ? { endpoint: VISITS_URL, total } : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {

@@ -6,6 +6,8 @@
 // Uses Web Crypto so the same code runs in edge middleware and node routes.
 
 export const DASH_COOKIE = "dash_auth";
+/** Set by the CMS when the owner logs in at /edit or /admin. */
+export const CMS_COOKIE = "payload-token";
 
 export async function authToken(password: string): Promise<string> {
   const data = new TextEncoder().encode(`portfolio-dash:${password}`);

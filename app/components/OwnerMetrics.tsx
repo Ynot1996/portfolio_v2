@@ -13,7 +13,6 @@ import {
   FiGithub,
   FiExternalLink,
   FiLock,
-  FiActivity,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import type { MetricsSummary, RepoMetric } from "../lib/metrics";
@@ -160,24 +159,6 @@ export default function OwnerMetrics({ data }: { data: MetricsSummary }) {
         {perProject.map((r) => (
           <RepoCard key={r.slug} r={r} />
         ))}
-      </div>
-
-      {/* live-app analytics — the honest gap */}
-      <div className="mt-8 rounded-2xl border border-dashed border-line bg-panel/60 p-5">
-        <div className="flex items-center gap-2 text-accent2">
-          <FiActivity className="h-4 w-4" aria-hidden />
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em]">
-            Live-app visitor analytics
-          </span>
-        </div>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          The numbers above are <strong className="text-ink">GitHub repo</strong> reach — how
-          people engage with the code. To measure the <strong className="text-ink">deployed
-          apps</strong> themselves (real sessions, pageviews, countries, referrers across
-          Vercel / Azure / Render / GitHub Pages), add one privacy-analytics snippet
-          (Umami or Plausible, free tier) to each live site. Once connected, those numbers
-          slot in here — the owner-only view, kept out of the public section.
-        </p>
       </div>
     </div>
   );
