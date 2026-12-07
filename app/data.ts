@@ -629,6 +629,57 @@ const allProjects: Project[] = [
       ],
     },
   },
+  // dateValue is earlier than the real dates on purpose: it sorts just after the first page
+  {
+    slug: "portfolio-cms",
+    title: "Portfolio & CMS",
+    categories: ["Full-stack & Side"],
+    period: "Jun – Dec 2026",
+    dateValue: 202605,
+    role: "Solo build",
+    oneLiner: "The site you're on: a static-fast Next.js portfolio whose owner can log in and edit any project in place, backed by a headless CMS and PostgreSQL.",
+    tags: ["Next.js", "TypeScript", "Payload CMS", "PostgreSQL", "Tailwind CSS", "Vercel"],
+    metric: "Edits go live on save, while visitors still get static pages",
+    image: "/images/projects/portfolio.png",
+    repo: "https://github.com/Ynot1996/portfolio_v2",
+    story: {
+      background: "The first version kept every project, skill and milestone in one TypeScript file. It was fast and simple, but fixing a typo meant a code change, a pull request and a deployment.",
+      challenge: "Make the content editable without giving up what a static site does well. Visitors should download no editor and wait for no database, a saved change should appear straight away, and the site should stay up even if the CMS does not.",
+      approach: "Content moved to a separate Payload CMS on PostgreSQL, and the site reads it over REST into cached static pages. The owner logs in on the site itself and clicks any text to change it; that editor is a separate bundle, loaded only on a browser that has logged in. Every save passes through a small proxy that forwards it to the CMS and clears the page cache once the CMS accepts it. The CMS alone decides who may write, and a save is refused if someone changed the same field in the meantime.",
+      outcome: "Projects, skills and the journey timeline can all be edited on the page or in the admin, with no deployment. Pages are still served as static HTML, and if the CMS can't be reached the site falls back to a copy of the content kept in the code.",
+    },
+    architecture: {
+      summary: "Reads are cached static pages; only the owner's writes travel through to the CMS, and each accepted write refreshes the cache.",
+      layers: [
+        {
+          title: "Browser",
+          nodes: [
+            { label: "Visitor", sub: "static pages" },
+            { label: "Owner", sub: "in-page editor" },
+          ],
+        },
+        {
+          title: "Site",
+          nodes: [
+            { label: "Next.js", sub: "cached pages · ISR" },
+            { label: "Write proxy", sub: "forward · clear cache" },
+          ],
+        },
+        {
+          title: "Content API",
+          nodes: [
+            { label: "Payload CMS", sub: "REST · login · access rules" },
+          ],
+        },
+        {
+          title: "Data",
+          nodes: [
+            { label: "PostgreSQL", sub: "Neon" },
+          ],
+        },
+      ],
+    },
+  },
 
   /* ---------------------------- Team & Course -------------------------- */
   {
