@@ -479,45 +479,52 @@ const allProjects: Project[] = [
     categories: ["AI & Data", "Full-stack & Side"],
     period: "Oct 2026 – now",
     dateValue: 202610,
-    role: "Solo build · in progress",
+    role: "Solo build · working app",
     oneLiner:
-      "A job-search co-pilot: one master profile of everything you've done, a JD-tailored CV and answers for each role, pre-filled application forms — and you review and press submit.",
-    tags: ["Python", "FastAPI", "PostgreSQL", "pgvector", "Celery", "Playwright", "Next.js"],
-    metric: "Fact guard: the LLM may reword, never invent",
+      "A job search and application assistant for international applicants: junior and intern roles in the UK, Singapore, Japan and Taiwan, filtered by each market's visa and eligibility rules, with AI-drafted CVs, cover letters and interview answers.",
+    tags: ["Python", "Streamlit", "PostgreSQL", "SQLAlchemy", "scikit-learn", "Gemini API"],
+    metric: "4 job markets · AI drafts checked for unsupported numbers",
     image: "/images/projects/life200.png",
     repo: "https://github.com/Ynot1996/life200",
     story: {
       background:
-        "Applying for jobs means rewriting the same CV dozens of times, re-typing the same answers into every form, and losing track of where each application stands.",
+        "Applying for a first job abroad means checking every advert for visa and eligibility rules, rewriting the same CV for each role, and losing track of where each application stands.",
       challenge:
-        "Automate the repetitive parts without letting an LLM invent experience or submit on your behalf — and without breaching job sites' terms by creating accounts or scraping LinkedIn.",
+        "Each market has its own barrier: a sponsor licence in the UK, a minimum salary for Singapore's Employment Pass, language requirements in Japan, university requirements in Taiwan. And an LLM that helps with the writing can also invent experience the applicant doesn't have.",
       approach:
-        "Life200 keeps one master profile and lets the LLM only select, reorder and reword facts from it; every tailored CV passes a deterministic fact guard before you see it. The plan runs in demoable phases: CV ingestion with structured LLM output, job discovery across Adzuna, Reed, Greenhouse, Lever and Ashby with a UK visa-sponsor filter, embedding-based matching and tailoring, a Next.js review workspace, Playwright pre-filling that stops before submit, and application tracking.",
+        "Jobs come from Adzuna, Japan Dev and Jooble. Transparent rules tag each one for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker, and interview prep. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
       outcome:
-        "Phase 0 is complete: repository, tooling, CI on every push, a health API, the master-profile schema and the fact guard — on a strict-typed Python stack (uv, ruff, mypy, pytest). Next: uploading past CVs into the master profile.",
+        "A working multi-user app, with about 2,700 job postings and 143,000 sponsor-register entries in its database as of December 2026. It runs locally and isn't deployed publicly yet. Every pull request goes through pytest, strict mypy and Ruff in GitHub Actions.",
     },
     architecture: {
       summary:
-        "Planned architecture: a FastAPI service and Celery workers around one Postgres + pgvector store, with a Next.js workspace for review.",
+        "Job adverts and the sponsor register are collected, tagged by market rules and stored in PostgreSQL. The Streamlit app reads from there, and every AI draft is checked for unsupported numbers, emails and links before the user reviews it.",
       layers: [
-        { title: "Client", nodes: [{ label: "Next.js Review Workspace", sub: "side-by-side CV diff · approve" }] },
-        { title: "API", nodes: [{ label: "FastAPI", sub: "Pydantic v2 · typed routes" }] },
+        {
+          title: "Sources",
+          nodes: [
+            { label: "Job sources", sub: "Adzuna · Japan Dev · Jooble" },
+            { label: "Sponsor register", sub: "UK Home Office" },
+          ],
+        },
+        {
+          title: "Ingest",
+          nodes: [
+            { label: "Tagging + market rules", sub: "visa · language · seniority" },
+            { label: "Employer matching", sub: "RapidFuzz" },
+          ],
+        },
+        { title: "Data", nodes: [{ label: "PostgreSQL 16", sub: "SQLAlchemy 2 · Alembic" }] },
         {
           title: "Services",
           nodes: [
-            { label: "Fact Guard", sub: "deterministic check" },
-            { label: "Match + Tailor", sub: "LLM · embeddings" },
-            { label: "Job Discovery", sub: "board connectors" },
+            { label: "Matching", sub: "scikit-learn TF-IDF" },
+            { label: "CV + cover letter", sub: "Gemini · Claude optional" },
+            { label: "Interview prep", sub: "AI-drafted answers" },
           ],
         },
-        {
-          title: "Workers",
-          nodes: [
-            { label: "Celery + Redis", sub: "scheduled search · LLM calls" },
-            { label: "Playwright", sub: "pre-fill, stop before submit" },
-          ],
-        },
-        { title: "Data", nodes: [{ label: "PostgreSQL 16", sub: "+ pgvector" }] },
+        { title: "Check", nodes: [{ label: "Fact check", sub: "flags unsupported numbers, emails, links" }] },
+        { title: "App", nodes: [{ label: "Streamlit", sub: "public search · Google sign-in" }] },
       ],
     },
   },
@@ -1018,8 +1025,8 @@ export const timeline: Milestone[] = [
     year: "2026",
     period: "Oct 2026 – now",
     title: "Life200",
-    org: "In progress",
-    description: "A job-search co-pilot: one master profile, JD-tailored CVs that pass a fact guard, pre-filled applications.",
+    org: "Working app",
+    description: "Job search and application assistant for international applicants, with filters for visa and eligibility rules in four markets.",
     kind: "project",
     phase: "London",
     slug: "life200",
