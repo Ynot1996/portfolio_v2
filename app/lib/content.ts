@@ -11,12 +11,13 @@
 import * as fallback from "../data";
 import { iconKeyOf } from "./icons";
 import { byRank } from "./order";
+import { VISITS_SHOWN_FROM } from "./site";
 import type { Architecture, Milestone, Profile, Project, ResultFigure, Stat, TechGroup } from "../data";
 
 const CMS_URL = (process.env.CMS_URL || "").replace(/\/$/, "");
 const REVALIDATE = 60;
 export const CONTENT_TAG = "cms-content";
-const PLACEHOLDER_IMAGE = "/images/projects/placeholder.png";
+export const PLACEHOLDER_IMAGE = "/images/projects/placeholder.png";
 
 export interface SiteContent {
   profile: Profile;
@@ -206,15 +207,16 @@ export async function getContent(): Promise<SiteContent> {
   };
 }
 
-/** Where visits are counted, and the total so far. Null without a CMS that counts them. */
+/** Where visits are counted. Null without a CMS. */
 export const VISITS_URL = CMS_URL ? `${CMS_URL}/api/visits` : null;
 
+/** The total for the homepage, or null while it is too low to show. */
 export async function getVisits(): Promise<{ endpoint: string; total: number } | null> {
   if (!VISITS_URL) return null;
   try {
     const res = await fetch(VISITS_URL, { next: { revalidate: REVALIDATE } });
     const total = res.ok ? (await res.json()).total : null;
-    return typeof total === "number" ? { endpoint: VISITS_URL, total } : null;
+    return typeof total === "number" && total >= VISITS_SHOWN_FROM ? { endpoint: VISITS_URL, total } : null;
   } catch {
     return null;
   }

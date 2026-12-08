@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { CONTENT_TAG } from "../../lib/content";
+import { OWNER_COOKIE, OWNER_COOKIE_AGE } from "../../lib/owner";
 
 // Every write to the CMS made through this site (inline editor and /admin) is
 // routed here by middleware.ts. The request is passed on to the CMS, which does
@@ -71,7 +72,16 @@ async function forward(req: NextRequest, { params }: { params: { path: string[] 
     if (value) out.set(name, value);
   }
   for (const cookie of res.headers.getSetCookie()) out.append("set-cookie", cookie);
-  return new NextResponse(res.body, { status: res.status, headers: out });
+  const reply = new NextResponse(res.body, { status: res.status, headers: out });
+  if (res.ok && ["users/login", "users/refresh-token"].includes(path)) {
+    reply.cookies.set(OWNER_COOKIE, "1", {
+      path: "/",
+      maxAge: OWNER_COOKIE_AGE,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
+  return reply;
 }
 
 export { forward as POST, forward as PATCH, forward as PUT, forward as DELETE };

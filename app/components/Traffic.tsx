@@ -6,6 +6,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { isOwnerBrowser } from "../lib/owner";
+import { VISITS_SHOWN_FROM } from "../lib/site";
 
 export interface TrafficProject {
   slug: string;
@@ -208,7 +210,10 @@ export default function Traffic({ projects, scriptUrl }: { projects: TrafficProj
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          One visit is one person on one day. Updates every {REFRESH_MS / 1000} seconds; browsers logged in to edit aren&apos;t counted.
+          One visit is one person on one day. Updates every {REFRESH_MS / 1000} seconds.{" "}
+          {isOwnerBrowser()
+            ? "This browser isn't counted. Log in once on your other devices to leave them out too."
+            : "This browser is counted until you log in to edit on it."}
         </p>
         <div className="flex gap-1" role="group" aria-label="Period">
           {RANGES.map((r) => (
@@ -231,7 +236,7 @@ export default function Traffic({ projects, scriptUrl }: { projects: TrafficProj
         <Tile label="Here now" value={report.online} note="last 5 minutes" />
         <Tile label="Today" value={report.daily[report.daily.length - 1].visits} note="visits" />
         <Tile label={`Last ${report.days} days`} value={sum(report.daily)} note="visits" />
-        <Tile label="All time" value={report.total} note="visits, as shown on the homepage" />
+        <Tile label="All time" value={report.total} note={report.total < VISITS_SHOWN_FROM ? `visits; on the homepage from ${VISITS_SHOWN_FROM}` : "visits, as shown on the homepage"} />
       </div>
 
       <DailyChart daily={report.daily} />

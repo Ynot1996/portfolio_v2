@@ -96,10 +96,11 @@ Section headings, the hero numbers and the contact page text are still in the co
 
 ## Visits
 
-The homepage total and the visit numbers in `/dashboard` come from the CMS
-(`portfolio-cms`, `src/visits.ts`). No cookies are used, and browsers logged in to edit are
-not counted. `/dashboard` opens with the same login as `/edit`; `DASHBOARD_PASSWORD` still
-works but shows only the GitHub numbers.
+The homepage total (shown from 500 visits, see `app/lib/site.ts`) and the visit numbers in
+`/dashboard` come from the CMS (`portfolio-cms`, `src/visits.ts`). Visitors get no cookies. A
+browser that has logged in at `/edit` or `/admin` is marked as the owner's and not counted,
+even after logging out. `/dashboard` opens with the same login as `/edit`;
+`DASHBOARD_PASSWORD` still works but shows only the GitHub numbers.
 
 ## Live project metrics
 

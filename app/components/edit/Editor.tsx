@@ -101,7 +101,14 @@ export default function Editor() {
   const editing = Boolean(user) && wanted;
 
   useEffect(() => {
-    api.currentUser().then(setUser, () => setUser(null));
+    api.currentUser().then(
+      (found) => {
+        setUser(found);
+        // extends the login, and marks this browser as the owner's (lib/owner.ts)
+        if (found) api.keepAlive().catch(() => {});
+      },
+      () => setUser(null)
+    );
   }, []);
 
   // edit mode on: outlines, slots, and clicks that open the field
@@ -196,7 +203,7 @@ export default function Editor() {
             <a href="/dashboard" title="Visits and GitHub numbers">
               <FiBarChart2 aria-hidden /> Dashboard
             </a>
-            <a href="/admin" title="All content as forms and lists">
+            <a href="/admin" target="_blank" rel="noopener" title="All content as forms and lists (opens a new tab)">
               <FiSettings aria-hidden /> Admin
             </a>
             <button type="button" title="Log out and hide this bar" onClick={leave}>
