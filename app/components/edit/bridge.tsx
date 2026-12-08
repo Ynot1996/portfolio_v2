@@ -11,8 +11,8 @@ import type { EditType } from "../../lib/editRef";
 export const EDITOR_FLAG = "portfolio-editor";
 
 export interface SlotProps {
-  /** add = create something; edit = open the form; item = edit + delete */
-  action: "add" | "edit" | "item";
+  /** add = create something; edit = open the form; item = edit + delete; drafts = list unpublished articles */
+  action: "add" | "edit" | "item" | "drafts";
   type: EditType;
   id?: number;
   /** points at a row inside the document, e.g. a technology in its group */
@@ -40,7 +40,7 @@ function subscribe(listener: () => void) {
 export function EditSlot(props: SlotProps) {
   const Renderer = useSyncExternalStore(subscribe, () => renderer, () => null);
   // content without an id is the data.ts fallback, which can't be edited
-  const needsId = props.action !== "add" || props.path !== undefined;
+  const needsId = (props.action !== "add" && props.action !== "drafts") || props.path !== undefined;
   if (!Renderer || (needsId && props.id === undefined)) return null;
   return <Renderer {...props} />;
 }

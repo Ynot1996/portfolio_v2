@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { FiBarChart2, FiEdit2, FiLogIn, FiLogOut, FiPlus, FiSettings, FiTrash2, FiX } from "react-icons/fi";
+import { FiBarChart2, FiEdit2, FiFileText, FiLogIn, FiLogOut, FiPlus, FiSettings, FiTrash2, FiX } from "react-icons/fi";
 import type { EditType } from "../../lib/editRef";
 import * as api from "./api";
 import { EDITOR_FLAG, setSlotRenderer, type SlotProps } from "./bridge";
@@ -31,7 +31,7 @@ async function getDoc(type: EditType, id: number): Promise<Doc> {
 async function warmCache() {
   const next = new Map<string, Doc>();
   cache = next;
-  const types: EditType[] = ["projects", "tech-stacks", "milestones"];
+  const types: EditType[] = ["projects", "articles", "tech-stacks", "milestones"];
   await Promise.all(
     types.map(async (type) => (await api.listDocs(type)).forEach((d) => next.set(`${type}:${d.id}`, d)))
   ).catch(() => {}); // only a speed-up: documents are read when opened
@@ -51,7 +51,32 @@ type DeleteTarget = { type: EditType; id: number; path?: string; label: string }
 let openForm: (target: FormTarget) => void = () => {};
 let askDelete: (target: DeleteTarget) => void = () => {};
 
+const CHANGED = "editor-changed"; // window event: something was saved
+
+function Drafts() {
+  const [drafts, setDrafts] = useState<Doc[]>([]);
+  useEffect(() => {
+    const load = () =>
+      api.listDocs("articles").then((all) => setDrafts(all.filter((a) => !a.published)), () => {});
+    load();
+    window.addEventListener(CHANGED, load);
+    return () => window.removeEventListener(CHANGED, load);
+  }, []);
+  if (!drafts.length) return null;
+  return (
+    <div className="ed-drafts">
+      <strong>Drafts, only visible to you</strong>
+      {drafts.map((d) => (
+        <a key={d.id} href={`/drafts/${d.id}`}>
+          {d.title}
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function Slot({ action, type, id, path, label, compact }: SlotProps) {
+  if (action === "drafts") return <Drafts />;
   const on = (run: () => void) => (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -162,6 +187,7 @@ export default function Editor() {
     (message: Toast, goTo?: string) => {
       setToast(message);
       warmCache();
+      window.dispatchEvent(new Event(CHANGED));
       if (goTo) router.replace(goTo);
       router.refresh();
       // the cleared cache can take a moment to reach every Vercel region
@@ -200,6 +226,9 @@ export default function Editor() {
             >
               <FiEdit2 aria-hidden /> {editing ? "Editing" : "Edit"}
             </button>
+            <a href="/writing" title="Articles and drafts">
+              <FiFileText aria-hidden /> Writing
+            </a>
             <a href="/dashboard" title="Visits and GitHub numbers">
               <FiBarChart2 aria-hidden /> Dashboard
             </a>
@@ -438,6 +467,9 @@ function InlineEditor({
 
 /* ------------------------------- whole items ------------------------------ */
 
+// types whose items have a page of their own
+const pageRoot: Partial<Record<EditType, string>> = { projects: "/projects", articles: "/writing" };
+
 const slugify = (title: string) =>
   title
     .normalize("NFKD")
@@ -450,6 +482,7 @@ function newItem(type: EditType): Doc {
   const nextOrder = Math.max(-1, ...cached(type).map((d) => d.order ?? 0)) + 1;
   if (type === "projects") return { dateValue: now.getFullYear() * 100 + now.getMonth() + 1, imageFit: "cover" };
   if (type === "milestones") return { order: nextOrder, phase: "London", kind: "milestone" };
+  if (type === "articles") return {};
   return { order: nextOrder };
 }
 
@@ -498,7 +531,7 @@ function FormDialog({ target, pathname, onClose, onSaved, onLogin }: DialogProps
   }, [dirty]);
 
   const change = (next: Doc) => {
-    if (adding && type === "projects") {
+    if (adding && pageRoot[type]) {
       if (next.slug !== value.slug) setSlugTyped(true);
       else if (!slugTyped) next = { ...next, slug: slugify(next.title ?? "") };
     }
@@ -520,15 +553,22 @@ function FormDialog({ target, pathname, onClose, onSaved, onLogin }: DialogProps
         if (adding) {
           // the milestone's year isn't shown on the site; keep it filled for other frontends
           if (type === "milestones") data.year = /\d{4}/.exec(data.period ?? "")?.[0] ?? null;
-          await api.createDoc(type, data);
+          const { doc } = await api.createDoc(type, data);
+          const draft = type === "articles" && !doc.published;
           onClose();
-          onSaved({ text: "Added.", href: type === "projects" ? `/projects/${data.slug}` : undefined });
+          onSaved({ text: "Added.", href: draft ? `/drafts/${doc.id}` : pageRoot[type] && `${pageRoot[type]}/${data.slug}` });
           return;
         }
         await api.updateForm(type, id!, before!, data);
-        if (type === "projects" && data.slug !== before!.slug && pathname === `/projects/${before!.slug}`) {
+        if (pageRoot[type] && data.slug !== before!.slug && pathname === `${pageRoot[type]}/${before!.slug}`) {
           onClose();
-          onSaved({ text: "Saved. The page has a new address." }, `/projects/${data.slug}`);
+          onSaved({ text: "Saved. The page has a new address." }, `${pageRoot[type]}/${data.slug}`);
+          return;
+        }
+        if (type === "articles" && Boolean(data.published) !== Boolean(before!.published)) {
+          onClose();
+          if (data.published) onSaved({ text: "Published.", href: `/writing/${data.slug}` });
+          else onSaved({ text: "Unpublished. It is a draft again." }, `/drafts/${id}`);
           return;
         }
       }
@@ -619,7 +659,8 @@ function DeleteDialog({ target, pathname, onClose, onSaved, onLogin }: DialogPro
       } else {
         const doc = await getDoc(type, id);
         await api.deleteDoc(type, id);
-        if (type === "projects" && pathname === `/projects/${doc.slug}`) goTo = "/projects";
+        const root = pageRoot[type];
+        if (root && [`${root}/${doc.slug}`, `/drafts/${id}`].includes(pathname)) goTo = root;
       }
       onClose();
       onSaved({ text: `Deleted “${label}”.` }, goTo);

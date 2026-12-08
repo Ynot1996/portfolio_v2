@@ -2,7 +2,7 @@
 // (app/components/edit) knows what to open when that text is clicked.
 // A ref reads "type:id:path", e.g. "projects:12:story.background".
 
-export type EditType = "profile" | "projects" | "tech-stacks" | "milestones";
+export type EditType = "profile" | "projects" | "articles" | "tech-stacks" | "milestones";
 
 /** Spread onto the element showing the field. No id (fallback content) = not editable. */
 export function editAttr(

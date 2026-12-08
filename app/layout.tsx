@@ -6,6 +6,7 @@ import ThemeProvider from "./components/ThemeProvider";
 import Nav from "./components/Nav";
 import { EditLoader } from "./components/edit/bridge";
 import { VisitTracker } from "./components/visits";
+import { getArticlesOrNone } from "./lib/articles";
 import { getContent, VISITS_URL } from "./lib/content";
 import { SHARE_IMAGE, SITE_URL } from "./lib/site";
 
@@ -56,7 +57,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { profile } = await getContent();
+  const [{ profile }, articles] = await Promise.all([getContent(), getArticlesOrNone()]);
   return (
     <html
       lang="en"
@@ -65,7 +66,7 @@ export default async function RootLayout({
     >
       <body className="font-sans antialiased">
         <ThemeProvider>
-          <Nav name={profile.shortName} cv={profile.cv} />
+          <Nav name={profile.shortName} cv={profile.cv} writing={articles.length > 0} />
           {children}
           <EditLoader />
           {VISITS_URL && <VisitTracker endpoint={VISITS_URL} />}

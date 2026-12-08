@@ -9,6 +9,7 @@ import {
   FiExternalLink,
   FiAward,
 } from "react-icons/fi";
+import { getArticlesOrNone } from "../../lib/articles";
 import { getContent, PLACEHOLDER_IMAGE } from "../../lib/content";
 import { SHARE_IMAGE } from "../../lib/site";
 import { editAttr } from "../../lib/editRef";
@@ -53,7 +54,8 @@ const storyOrder = [
 ] as const;
 
 export default async function ProjectPage({ params }: { params: { slug: string } }) {
-  const { projects } = await getContent();
+  const [{ projects }, articles] = await Promise.all([getContent(), getArticlesOrNone()]);
+  const about = articles.filter((a) => a.project === params.slug);
   const project = projects.find((p) => p.slug === params.slug);
   if (!project) notFound();
 
@@ -188,6 +190,16 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                   <FiExternalLink className="h-4 w-4" aria-hidden /> Live demo
                 </a>
               )}
+              {about.map((a) => (
+                <Link
+                  key={a.id}
+                  href={`/writing/${a.slug}`}
+                  className="rounded-xl border border-line bg-panel px-4 py-3 text-sm outline-none transition-colors hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <span className="block text-xs text-muted">Article</span>
+                  <span className="mt-0.5 block font-medium text-ink">{a.title}</span>
+                </Link>
+              ))}
               <EditSlot action="item" type="projects" id={project.id} label={project.title} />
             </div>
           </aside>

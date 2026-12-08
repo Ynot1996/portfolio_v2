@@ -30,7 +30,7 @@ async function load(endpoint: string, init?: RequestInit) {
 export function VisitTracker({ endpoint }: { endpoint: string }) {
   const pathname = usePathname();
   useEffect(() => {
-    if (/^\/(dashboard|edit)/.test(pathname) || isOwnerBrowser()) return;
+    if (/^\/(dashboard|edit|drafts)/.test(pathname) || isOwnerBrowser()) return;
     // text/plain keeps this a single request (no CORS preflight)
     load(endpoint, {
       method: "POST",

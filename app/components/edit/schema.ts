@@ -14,6 +14,7 @@ export interface Field {
     | "url"
     | "image"
     | "slug"
+    | "date"
     | "month" // stored as the number YYYYMM
     | "number"
     | "color"
@@ -131,6 +132,18 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
       },
       figures("howItWorks", "How it works"),
       figures("results", "Results"),
+    ],
+  },
+  articles: {
+    name: "article",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      { name: "slug", label: "Page address", kind: "slug", required: true, help: "The page lives at /writing/<address>." },
+      { name: "summary", label: "Summary", kind: "textarea", help: "Shown in the list and when the article is shared." },
+      { name: "body", label: "Text", kind: "textarea", help: "Markdown: ## heading, **bold**, [link](https://…), - list" },
+      { name: "project", label: "About project", kind: "project" },
+      { name: "publishedOn", label: "Date", kind: "date", help: "Left empty, it is set when you publish." },
+      { name: "published", label: "Published (visible to everyone)", kind: "checkbox" },
     ],
   },
   "tech-stacks": {
