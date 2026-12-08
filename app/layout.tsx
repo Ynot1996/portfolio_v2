@@ -7,6 +7,7 @@ import Nav from "./components/Nav";
 import { EditLoader } from "./components/edit/bridge";
 import { VisitTracker } from "./components/visits";
 import { getContent, VISITS_URL } from "./lib/content";
+import { SHARE_IMAGE, SITE_URL } from "./lib/site";
 
 // Font files live in app/fonts (Latin characters only). Loading them from Google at
 // build time made deployments fail at random.
@@ -37,14 +38,17 @@ export const metadata: Metadata = {
   title: "Tony Kang — Software Engineer",
   description:
     "Tony (Wen-Teng) Kang — London-based software engineer with an MSc Computer Science (Distinction) from the University of Birmingham. Full-stack, AI/ML and fintech projects with an economics and finance background.",
-  metadataBase: new URL("https://portfolio-v2-eta-liard.vercel.app"),
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "./" }, // each page's own address, whichever domain served it
   openGraph: {
     title: "Tony Kang — Software Engineer",
     description:
       "Full-stack, AI/ML and fintech projects from a software engineer with a finance background and an MSc CS (Distinction) — open to roles in the UK.",
     type: "website",
     locale: "en_GB",
+    images: [SHARE_IMAGE],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({

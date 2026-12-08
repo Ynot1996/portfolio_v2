@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { VISITS_SHOWN_FROM } from "../lib/site";
 
 export interface TrafficProject {
   slug: string;
@@ -231,7 +232,7 @@ export default function Traffic({ projects, scriptUrl }: { projects: TrafficProj
         <Tile label="Here now" value={report.online} note="last 5 minutes" />
         <Tile label="Today" value={report.daily[report.daily.length - 1].visits} note="visits" />
         <Tile label={`Last ${report.days} days`} value={sum(report.daily)} note="visits" />
-        <Tile label="All time" value={report.total} note="visits, as shown on the homepage" />
+        <Tile label="All time" value={report.total} note={report.total < VISITS_SHOWN_FROM ? `visits; on the homepage from ${VISITS_SHOWN_FROM}` : "visits, as shown on the homepage"} />
       </div>
 
       <DailyChart daily={report.daily} />

@@ -9,7 +9,8 @@ import {
   FiExternalLink,
   FiAward,
 } from "react-icons/fi";
-import { getContent } from "../../lib/content";
+import { getContent, PLACEHOLDER_IMAGE } from "../../lib/content";
+import { SHARE_IMAGE } from "../../lib/site";
 import { editAttr } from "../../lib/editRef";
 import { EditSlot } from "../../components/edit/bridge";
 import ArchitectureDiagram from "../../components/ArchitectureDiagram";
@@ -28,9 +29,19 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const { projects } = await getContent();
   const project = projects.find((p) => p.slug === params.slug);
   if (!project) return { title: "Project not found" };
+  const title = `${project.title} — Tony Kang`;
+  // share cards are wide: tall screenshots ("contain") would be cut to a strip
+  const ownImage = project.image !== PLACEHOLDER_IMAGE && project.imageFit !== "contain";
   return {
-    title: `${project.title} — Tony Kang`,
+    title,
     description: project.oneLiner,
+    openGraph: {
+      title,
+      description: project.oneLiner,
+      type: "article",
+      locale: "en_GB",
+      images: [ownImage ? { url: project.image, alt: project.title } : SHARE_IMAGE],
+    },
   };
 }
 
