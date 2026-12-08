@@ -1,11 +1,11 @@
 "use client";
 
 // Counts page views and shows the running total. The count lives in the CMS
-// (portfolio-cms, src/visits.ts): no cookies, nothing stored in the browser.
+// (portfolio-cms, src/visits.ts): nothing is stored in a visitor's browser.
 
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { EDITOR_FLAG } from "./edit/bridge";
+import { isOwnerBrowser } from "../lib/owner";
 
 const POLL_MS = 15000;
 
@@ -26,19 +26,11 @@ async function load(endpoint: string, init?: RequestInit) {
   }
 }
 
-function isOwner() {
-  try {
-    return localStorage.getItem(EDITOR_FLAG) !== null;
-  } catch {
-    return false;
-  }
-}
-
 /** In the layout: reports each page a visitor opens, but not the owner's own visits. */
 export function VisitTracker({ endpoint }: { endpoint: string }) {
   const pathname = usePathname();
   useEffect(() => {
-    if (/^\/(dashboard|edit)/.test(pathname) || isOwner()) return;
+    if (/^\/(dashboard|edit)/.test(pathname) || isOwnerBrowser()) return;
     // text/plain keeps this a single request (no CORS preflight)
     load(endpoint, {
       method: "POST",

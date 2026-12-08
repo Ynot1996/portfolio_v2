@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { isOwnerBrowser } from "../lib/owner";
 
 export interface TrafficProject {
   slug: string;
@@ -208,7 +209,10 @@ export default function Traffic({ projects, scriptUrl }: { projects: TrafficProj
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          One visit is one person on one day. Updates every {REFRESH_MS / 1000} seconds; browsers logged in to edit aren&apos;t counted.
+          One visit is one person on one day. Updates every {REFRESH_MS / 1000} seconds.{" "}
+          {isOwnerBrowser()
+            ? "This browser isn't counted. Log in once on your other devices to leave them out too."
+            : "This browser is counted until you log in to edit on it."}
         </p>
         <div className="flex gap-1" role="group" aria-label="Period">
           {RANGES.map((r) => (
