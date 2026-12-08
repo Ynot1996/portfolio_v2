@@ -153,7 +153,15 @@ function Ranking({ title, rows, empty }: { title: string; rows: { name: string; 
   );
 }
 
-export default function Traffic({ projects, scriptUrl }: { projects: TrafficProject[]; scriptUrl: string }) {
+export default function Traffic({
+  projects,
+  articles,
+  scriptUrl,
+}: {
+  projects: TrafficProject[];
+  articles: { slug: string; title: string }[];
+  scriptUrl: string;
+}) {
   const [days, setDays] = useState(30);
   const [report, setReport] = useState<Report | null>(null);
   const [problem, setProblem] = useState<"login" | "missing" | "offline" | null>(null);
@@ -280,6 +288,16 @@ export default function Traffic({ projects, scriptUrl }: { projects: TrafficProj
           </details>
         )}
       </div>
+
+      {articles.length > 0 && (
+        <Ranking
+          title={`Articles, last ${report.days} days`}
+          rows={articles
+            .map((a) => ({ name: a.title, visits: report.pages.find((p) => p.path === `/writing/${a.slug}`)?.visits ?? 0 }))
+            .sort((a, b) => b.visits - a.visits)}
+          empty=""
+        />
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Ranking title="Where visitors come from" rows={report.referrers} empty="No visits from other sites yet." />

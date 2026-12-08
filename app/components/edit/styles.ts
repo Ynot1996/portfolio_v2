@@ -20,6 +20,9 @@ html[data-editing] [data-edit]:empty::before { content: "+ Add text"; opacity: .
 .ed-toast { position: fixed; z-index: 61; bottom: 88px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100vw - 32px); }
 .ed-toast a { color: rgb(var(--accent)); text-decoration: underline; margin-left: 8px; }
 
+.ed-drafts { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; padding: 16px; border: 1px dashed rgb(var(--accent)); border-radius: 12px; font-size: 15px; }
+.ed-drafts strong { font-size: 13px; color: rgb(var(--muted)); font-weight: 500; }
+.ed-drafts a { color: rgb(var(--accent)); text-decoration: underline; }
 .ed-slot { display: inline-flex; gap: 6px; font-family: var(--font-inter), system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
 .ed-slot:not(.ed-compact) { margin-top: 12px; }
 .ed-compact { margin-left: auto; gap: 2px; }

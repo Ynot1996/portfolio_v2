@@ -6,13 +6,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FiDownload, FiMenu, FiX } from "react-icons/fi";
 import ThemeToggle from "./ThemeToggle";
 
-const links = [
+const baseLinks = [
   { label: "Projects", href: "/#work" },
   { label: "Journey", href: "/#journey" },
   { label: "Stack", href: "/#stack" },
 ];
 
-export default function Nav({ name, cv }: { name: string; cv: string }) {
+export default function Nav({ name, cv, writing }: { name: string; cv: string; writing: boolean }) {
+  const links = writing ? [...baseLinks, { label: "Writing", href: "/writing" }] : baseLinks;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 

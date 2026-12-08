@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FiArrowLeft, FiLogOut } from "react-icons/fi";
 import { getOwnerMetrics } from "../lib/metrics";
+import { getArticlesOrNone } from "../lib/articles";
 import { getContent, VISITS_URL } from "../lib/content";
 import OwnerMetrics from "../components/OwnerMetrics";
 import Traffic from "../components/Traffic";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  const [data, { projects }] = await Promise.all([getOwnerMetrics(), getContent()]);
+  const [data, { projects }, articles] = await Promise.all([getOwnerMetrics(), getContent(), getArticlesOrNone()]);
   const updated = new Date(data.generatedAt).toLocaleString("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -53,6 +54,7 @@ export default async function Dashboard() {
         {VISITS_URL ? (
           <Traffic
             projects={projects.map(({ slug, title, live }) => ({ slug, title, live }))}
+            articles={articles.map(({ slug, title }) => ({ slug, title }))}
             scriptUrl={`${VISITS_URL}/script.js`}
           />
         ) : (

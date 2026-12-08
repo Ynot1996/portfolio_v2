@@ -92,6 +92,10 @@ How it works:
 
 Projects follow the **Position** set in the CMS. Visitors can switch to newest or oldest first.
 
+**Articles** (`/writing`) are Markdown in the CMS. A new one is a draft: `/drafts/<id>` shows
+it to the owner only, and ticking Published under Details makes it public. The Writing link
+appears in the menu once something is published.
+
 Section headings, the hero numbers and the contact page text are still in the code.
 
 ## Visits

@@ -28,7 +28,7 @@ const FORWARD = [
   "x-payload-http-method-override",
 ];
 
-const CONTENT = new Set(["projects", "tech-stacks", "milestones", "services", "media"]);
+const CONTENT = new Set(["projects", "articles", "tech-stacks", "milestones", "services", "media"]);
 
 /** Does this request change site content? (Not logins, preferences, locks or reads.) */
 function changesContent(req: NextRequest, path: string[]): boolean {

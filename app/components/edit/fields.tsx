@@ -33,6 +33,8 @@ export function Control({ field, value, onChange, projects, ...rest }: ControlPr
       return (
         <textarea {...text} rows={3} value={Array.isArray(value) ? value.join(", ") : value ?? ""} placeholder="Python, React, …" />
       );
+    case "date":
+      return <input {...text} type="date" value={String(value ?? "").slice(0, 10)} />;
     case "month":
       return <input {...text} type="month" placeholder="YYYY-MM" value={monthText(value)} />;
     case "number":
@@ -209,6 +211,10 @@ export async function clean(field: Field, value: Value): Promise<Value> {
   if (empty) return null;
 
   switch (field.kind) {
+    case "date":
+      // unchanged: keep the stored time; newly picked: noon, the same day in any nearby time zone
+      if (/T/.test(text)) return text;
+      return /^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T12:00:00.000Z` : fail("pick a date, written as YYYY-MM-DD.");
     case "month": {
       const [, year, month] = /^(\d{4})-(\d{2})$/.exec(monthText(text)) ?? [];
       if (!year || +month < 1 || +month > 12) fail("pick a month, written as YYYY-MM.");
