@@ -479,11 +479,12 @@ const allProjects: Project[] = [
     categories: ["AI & Data", "Full-stack & Side"],
     period: "Oct 2026 – now",
     dateValue: 202610,
-    role: "Solo build · working app",
+    featured: true,
+    role: "Solo build · live",
     oneLiner:
       "A job search and application assistant for international applicants: junior and intern roles in the UK, Singapore, Japan and Taiwan, filtered by each market's visa and eligibility rules, with AI-drafted CVs, cover letters and interview answers.",
     tags: ["Python", "Streamlit", "PostgreSQL", "SQLAlchemy", "scikit-learn", "Gemini API"],
-    metric: "4 job markets · AI drafts checked for unsupported numbers",
+    metric: "Live demo · 4 job markets · fact-checked AI drafts",
     image: "/images/projects/life200.png",
     repo: "https://github.com/Ynot1996/life200",
     live: "https://life200.streamlit.app",
@@ -493,7 +494,7 @@ const allProjects: Project[] = [
       challenge:
         "Each market has its own barrier: a sponsor licence in the UK, a minimum salary for Singapore's Employment Pass, language requirements in Japan, university requirements in Taiwan. And an LLM that helps with the writing can also invent experience the applicant doesn't have.",
       approach:
-        "Jobs come from Adzuna, Japan Dev and Jooble. Transparent rules tag each one for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker with a Schedule page that puts application days and interview rounds on one calendar, and interview prep organised by round, with versions of each answer. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
+        "Jobs come from Adzuna, Japan Dev and Jooble. Transparent rules tag each one for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker with a Schedule page that puts application days and interview rounds on one calendar (click a day to see and edit it), and interview prep organised by round, with versions of each answer. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
       outcome:
         "A working multi-user app, with about 2,700 job postings and 143,000 sponsor-register entries in its database as of December 2026. It's live at life200.streamlit.app: anyone can search, signing in with Google adds the profile, tracker, schedule and interview prep, and AI writing is invite-only on the demo. A GitHub Actions job refreshes the job data every day. Every pull request goes through pytest, strict mypy and Ruff in GitHub Actions.",
     },
@@ -526,7 +527,7 @@ const allProjects: Project[] = [
           ],
         },
         { title: "Check", nodes: [{ label: "Fact check", sub: "flags unsupported numbers, emails, links" }] },
-        { title: "App", nodes: [{ label: "Streamlit", sub: "public search · Google sign-in" }] },
+        { title: "App", nodes: [{ label: "Streamlit", sub: "Community Cloud · Google sign-in" }] },
       ],
     },
   },
@@ -538,45 +539,70 @@ const allProjects: Project[] = [
     categories: ["Full-stack & Side"],
     period: "Oct 2026 – now",
     dateValue: 202610,
-    role: "Solo build · in progress",
+    featured: true,
+    role: "Solo build · live",
     oneLiner:
-      "Walk into a cathedral in your browser — one space built to the real scale of Notre-Dame de Paris, with a live queue at the door and candles that burn down in real time.",
-    tags: ["TypeScript", "React Three Fiber", "Three.js", "WebSocket", "SQLite"],
-    metric: "Notre-Dame scale · live queue · real-time candles",
-    image: "/images/projects/votive.png",
-    repoNote: "Private repository",
-    metricsRepo: "https://github.com/Ynot1996/votive",
+      "A cozy online town you explore with other people, in the browser or on a phone: a café street where you learn real recipes at the counters, and a chapel where you can light a candle that burns down in real time.",
+    tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
+    metric: "Live multiplayer · Stripe Checkout · deploys on every push",
+    image: "/images/projects/votive-town.png",
+    repo: "https://github.com/Ynot1996/votive",
+    live: "https://132-145-41-124.sslip.io",
     story: {
       background:
-        "A quiet ritual, rebuilt for the browser: a single cathedral modelled to the real scale of Notre-Dame de Paris — 128 m long, 48 m wide, a 33 m vault and 69 m towers. Arrive on the square, step inside, and light a candle in one of the side chapels.",
+        "Votive started as a single cathedral built to the real scale of Notre-Dame de Paris, where you could queue at the door and light a candle. It has grown into Votive Town: a high street of cafés with a Christmas plaza and a small chapel at the top, explored together with whoever else is online.",
       challenge:
-        "Make a shared physical space feel real online: the cathedral holds a limited number of people, visitors queue on the square when it's full, and each candle burns down in real time and can never be relit.",
+        "A shared place has to feel shared. Other people need to move around you, a full chapel needs a fair queue, a candle has to keep burning after you leave, and a payment can never be trusted to the browser. All of it also has to work on a phone.",
       approach:
-        "A Node/TypeScript server owns the cathedral's capacity and a first-come-first-served queue over WebSockets — walk back out through the west portal and your place passes to the next person in line, and an admission you don't take up lapses after 90 seconds. The scene is React Three Fiber, with every dimension (nave, piers, chapels, candle stands) shared between client and server from one layout module. Candles and queue state persist in SQLite via the built-in node:sqlite, and the three candle types burn for real durations — a tealight 4 h, a votive 15 h, a pillar 72 h.",
+        "A Node/TypeScript server owns each place's capacity, a first-come-first-served queue and everyone's position over WebSockets; walk back out and your place passes to the next person in line. At each café counter a recipe is five real decisions, such as how hot to steam milk or how to proof croissants, with a short tip after every answer and a cooking level that grows. Sign-in checks Google and Apple ID tokens and keeps sessions in hashed, HttpOnly cookies. Paid candles go through embedded Stripe Checkout: prices come from the server, fulfilment is safe to repeat, and a webhook covers a browser that closes mid-payment. Five churches, Notre-Dame at real scale among them, are a tap away, each with its own lighting and sound synthesised in the browser, and phones get an on-screen joystick.",
       outcome:
-        "A working desktop build you can walk, queue for and light candles in. Not built yet: Stripe payments for candles, accounts, other visitors' live positions, and mobile touch controls.",
+        "Live on an Oracle Cloud server behind Caddy. GitHub Actions typechecks, builds and deploys every push to main, and a failed build deploys nothing. Six places to visit, six recipes across four cafés, and three candles that burn for 4, 15 and 72 hours. Next: going inside the cafés, saving cooking progress to the account, and moderating candle intentions.",
     },
     architecture: {
       summary:
-        "A React Three Fiber client talks to one Node/TS server over WebSockets; the server owns capacity, the queue and candle lifecycles, with geometry shared from a single layout module.",
+        "A React Three Fiber client talks to one Node/TypeScript server: WebSockets for positions, queues and candles, HTTP for sign-in and payments. The server keeps its state in SQLite and is deployed automatically on every push.",
       layers: [
         {
           title: "Client",
           nodes: [
-            { label: "React Three Fiber", sub: "cathedral · first-person" },
-            { label: "HUD", sub: "occupancy · queue · light dialog" },
+            { label: "React Three Fiber", sub: "town · churches · phone joystick" },
+            { label: "Web Audio", sub: "synthesised sound" },
           ],
         },
-        { title: "Shared", nodes: [{ label: "layout.ts", sub: "dimensions · chapels · candles" }] },
-        { title: "Transport", nodes: [{ label: "WebSocket", sub: "/ws · queue" }] },
+        {
+          title: "Shared",
+          nodes: [
+            { label: "shared/", sub: "places · candles · message types" },
+          ],
+        },
+        {
+          title: "Transport",
+          nodes: [
+            { label: "WebSocket", sub: "positions · queue · candles" },
+            { label: "HTTP /api", sub: "sign-in · checkout" },
+          ],
+        },
         {
           title: "Server · Node/TS",
           nodes: [
-            { label: "Capacity & FIFO queue", sub: "90 s hold" },
-            { label: "Candle lifecycles", sub: "real-time burn" },
+            { label: "Rooms", sub: "capacity · FIFO queue · 90 s hold" },
+            { label: "Auth", sub: "Google · Apple ID tokens" },
+            { label: "Payments", sub: "Stripe Checkout · webhook" },
           ],
         },
-        { title: "Data", nodes: [{ label: "SQLite", sub: "node:sqlite" }] },
+        {
+          title: "Data",
+          nodes: [
+            { label: "SQLite", sub: "node:sqlite" },
+          ],
+        },
+        {
+          title: "Deploy",
+          nodes: [
+            { label: "Oracle Cloud", sub: "Caddy · systemd" },
+            { label: "GitHub Actions", sub: "deploy on push" },
+          ],
+        },
       ],
     },
   },
@@ -819,14 +845,14 @@ const allProjects: Project[] = [
 // Most important first. The CMS has its own copy of this order (projects.rank).
 const ORDER = [
   "multi-agent-code-repair",
+  "life200",
+  "votive",
   "regulens",
   "portfolio-cms",
   "mypocket",
   "flashlearn",
   "logistics-brochure-extractor",
   "eduinvest",
-  "life200",
-  "votive",
   "focusedgroup",
   "house-price-predictor",
   "ooxx",
@@ -1027,7 +1053,7 @@ export const timeline: Milestone[] = [
     year: "2026",
     period: "Oct 2026 – now",
     title: "Life200",
-    org: "Working app",
+    org: "Live",
     description: "Job search and application assistant for international applicants, with filters for visa and eligibility rules in four markets.",
     kind: "project",
     phase: "London",
@@ -1037,8 +1063,8 @@ export const timeline: Milestone[] = [
     year: "2026",
     period: "Oct 2026 – now",
     title: "Votive",
-    org: "In progress",
-    description: "Light a candle in a 3D church in your browser — live capacity, queues and real-time candles.",
+    org: "Live",
+    description: "A cozy online town to explore with others: cafés with real recipes, and a chapel with candles that burn in real time.",
     kind: "project",
     phase: "London",
     slug: "votive",
