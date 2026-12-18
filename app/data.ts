@@ -486,15 +486,16 @@ const allProjects: Project[] = [
     metric: "4 job markets · AI drafts checked for unsupported numbers",
     image: "/images/projects/life200.png",
     repo: "https://github.com/Ynot1996/life200",
+    live: "https://life200.streamlit.app",
     story: {
       background:
         "Applying for a first job abroad means checking every advert for visa and eligibility rules, rewriting the same CV for each role, and losing track of where each application stands.",
       challenge:
         "Each market has its own barrier: a sponsor licence in the UK, a minimum salary for Singapore's Employment Pass, language requirements in Japan, university requirements in Taiwan. And an LLM that helps with the writing can also invent experience the applicant doesn't have.",
       approach:
-        "Jobs come from Adzuna, Japan Dev and Jooble. Transparent rules tag each one for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker with a Schedule page that puts application days and interview rounds on one calendar, and interview prep. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
+        "Jobs come from Adzuna, Japan Dev and Jooble. Transparent rules tag each one for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker with a Schedule page that puts application days and interview rounds on one calendar, and interview prep organised by round, with versions of each answer. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
       outcome:
-        "A working multi-user app, with about 2,700 job postings and 143,000 sponsor-register entries in its database as of December 2026. It runs locally and isn't deployed publicly yet. Every pull request goes through pytest, strict mypy and Ruff in GitHub Actions.",
+        "A working multi-user app, with about 2,700 job postings and 143,000 sponsor-register entries in its database as of December 2026. It's live at life200.streamlit.app: anyone can search, signing in with Google adds the profile, tracker, schedule and interview prep, and AI writing is invite-only on the demo. A GitHub Actions job refreshes the job data every day. Every pull request goes through pytest, strict mypy and Ruff in GitHub Actions.",
     },
     architecture: {
       summary:
@@ -512,9 +513,10 @@ const allProjects: Project[] = [
           nodes: [
             { label: "Tagging + market rules", sub: "visa · language · seniority" },
             { label: "Employer matching", sub: "RapidFuzz" },
+            { label: "Daily refresh", sub: "GitHub Actions" },
           ],
         },
-        { title: "Data", nodes: [{ label: "PostgreSQL 16", sub: "SQLAlchemy 2 · Alembic" }] },
+        { title: "Data", nodes: [{ label: "PostgreSQL · Neon", sub: "SQLAlchemy 2 · Alembic" }] },
         {
           title: "Services",
           nodes: [
