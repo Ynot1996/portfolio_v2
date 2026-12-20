@@ -658,6 +658,75 @@ const allProjects: Project[] = [
     },
   },
   {
+    slug: "museum",
+    title: "A Building to Walk Through",
+    categories: ["Full-stack & Side"],
+    period: "Dec 2026",
+    dateValue: 202612,
+    role: "Solo build · 3D web",
+    oneLiner:
+      "My portfolio as a 3D museum: scroll to walk in from a meadow, through a two-storey gallery around a garden court, past each project hung as a painting made in code.",
+    tags: ["TypeScript", "React", "Three.js", "React Three Fiber", "WebGL", "Web Audio"],
+    metric: "7 works · no downloaded models, textures or music",
+    image: "/images/projects/museum.jpg",
+    repoNote: "Private repository",
+    metricsRepo: "https://github.com/Ynot1996/portfolio-v3",
+    live: "https://tony-kang-museum.vercel.app",
+    story: {
+      background:
+        "A portfolio is usually a list. I wanted visitors to walk past the work instead: arrive across a meadow, step through glass doors, and meet each project the way you would in a gallery.",
+      challenge:
+        "Make it feel calm and real rather than like a game demo, keep it smooth on an ordinary laptop and on a phone, and build all of it without downloading a single 3D model, texture or music file.",
+      approach:
+        "Scrolling moves the camera along a keyframed route: through the lobby, a ground-floor gallery, up a grand stair, along an upper gallery over the court and into a cantilevered room, pausing at each work while its spotlight warms and a label appears. The building is merged geometry with concrete, oak, cedar and plaster textures painted in code; the court has maples and a ginkgo grown from branching rules and 22,000 blades of grass swaying in a shader. Each project is a painting drawn on a canvas as the page loads, with its subject taken from the project: Life200 is a hand-ruled calendar of two hundred days, Votive a winter street at night. The optional music is FM synthesis scheduled with the Web Audio API. Ambient occlusion, bloom, ACES tone mapping and soft shadows finish the image, with lighter settings on phones.",
+      outcome:
+        "Seven projects on show, each painting linking to its case study on this site, with a link back to this classic version. Next: a game mode where you walk the museum yourself.",
+    },
+    architecture: {
+      summary:
+        "Scrolling sets where the visitor should be; every frame the camera eases toward it along the route, and each work reacts to how near the visitor is.",
+      layers: [
+        {
+          title: "Input",
+          nodes: [
+            { label: "Lenis", sub: "scroll → tour position" },
+          ],
+        },
+        {
+          title: "Route",
+          nodes: [
+            { label: "Keyframed path", sub: "Catmull-Rom · a pause at each work" },
+          ],
+        },
+        {
+          title: "Scene",
+          nodes: [
+            { label: "React Three Fiber", sub: "building · garden · paintings" },
+            { label: "Generated in code", sub: "textures · trees · paintings" },
+          ],
+        },
+        {
+          title: "Render",
+          nodes: [
+            { label: "Postprocessing", sub: "ambient occlusion · bloom · ACES" },
+          ],
+        },
+        {
+          title: "Sound",
+          nodes: [
+            { label: "Web Audio", sub: "FM synthesis · reverb" },
+          ],
+        },
+        {
+          title: "Deploy",
+          nodes: [
+            { label: "Vercel", sub: "static build" },
+          ],
+        },
+      ],
+    },
+  },
+  {
     slug: "portfolio-cms",
     title: "Portfolio & CMS",
     categories: ["Full-stack & Side"],
@@ -849,6 +918,7 @@ const ORDER = [
   "votive",
   "regulens",
   "portfolio-cms",
+  "museum",
   "mypocket",
   "flashlearn",
   "logistics-brochure-extractor",
