@@ -85,6 +85,8 @@ export default async function ProjectPage({ params }: { params: { slug: string }
             }
           />
           <div className="absolute inset-0 bg-black/60" />
+          {/* darker behind the title, so words in the picture don't compete with it */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-black/40" />
         </div>
 

@@ -299,7 +299,7 @@ const allProjects: Project[] = [
       "A compliance early-warning platform that helps regulators like the FCA analyse consumer complaints and flag emerging harm early.",
     tags: ["Python", "FastAPI", "React", "NLP", "LLM"],
     metric: "130,000+ complaints · recognised by the judges",
-    image: "/images/projects/regulens-dashboard.jpg",
+    image: "/images/projects/regulens-cover.jpg",
     repo: "https://github.com/Ynot1996/ukfin-london",
     live: "https://ukfin-london.vercel.app",
     story: {
@@ -344,7 +344,7 @@ const allProjects: Project[] = [
       "A machine-learning model that forecasts UK house prices from 913,320 HM Land Registry records.",
     tags: ["Python", "scikit-learn", "Pandas", "Random Forest"],
     metric: "913,320 records · R² 0.46",
-    image: "/images/projects/house-price-results.jpg",
+    image: "/images/projects/house-price-bournville.jpg",
     repo: "https://github.com/Ynot1996/Birmingham-House-Price-Predictor",
     story: {
       background:
@@ -434,7 +434,7 @@ const allProjects: Project[] = [
       "Turns agents' sales brochures for European logistics warehouses into a validated investment database — Claude extracts, deterministic Python decides what can be trusted.",
     tags: ["Python", "Claude API", "Pydantic", "pdfplumber", "SQLite", "Streamlit"],
     metric: "Error-injection test: 34/34 corrupted fields caught",
-    image: "/images/projects/logistics-review.jpg",
+    image: "/images/projects/logistics-pdf-to-csv.jpg",
     repo: "https://github.com/Ynot1996/logistics-brochure-extractor",
     live: "https://logistics-brochure-extractor-n9em5e6c9es3aoffmes2gx.streamlit.app",
     story: {
@@ -484,7 +484,7 @@ const allProjects: Project[] = [
       "A job search and application assistant for international applicants: junior and intern roles in the UK, Singapore, Japan and Taiwan, from tech to finance and healthcare, filtered by each market's visa and eligibility rules, with AI-drafted CVs, cover letters and interview answers.",
     tags: ["Python", "Streamlit", "PostgreSQL", "SQLAlchemy", "scikit-learn", "Gemini API"],
     metric: "2,700+ junior jobs · 4 markets · fact-checked AI drafts",
-    image: "/images/projects/life200-welcome.jpg",
+    image: "/images/projects/life200-cover.jpg",
     repo: "https://github.com/Ynot1996/life200",
     live: "https://life200.streamlit.app",
     story: {
