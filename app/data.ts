@@ -299,7 +299,7 @@ const allProjects: Project[] = [
       "A compliance early-warning platform that helps regulators like the FCA analyse consumer complaints and flag emerging harm early.",
     tags: ["Python", "FastAPI", "React", "NLP", "LLM"],
     metric: "130,000+ complaints · recognised by the judges",
-    image: "/images/projects/regulens.png",
+    image: "/images/projects/regulens-dashboard.jpg",
     repo: "https://github.com/Ynot1996/ukfin-london",
     live: "https://ukfin-london.vercel.app",
     story: {
@@ -344,7 +344,7 @@ const allProjects: Project[] = [
       "A machine-learning model that forecasts UK house prices from 913,320 HM Land Registry records.",
     tags: ["Python", "scikit-learn", "Pandas", "Random Forest"],
     metric: "913,320 records · R² 0.46",
-    image: "/images/projects/house-price.jpg",
+    image: "/images/projects/house-price-results.jpg",
     repo: "https://github.com/Ynot1996/Birmingham-House-Price-Predictor",
     story: {
       background:
@@ -434,8 +434,7 @@ const allProjects: Project[] = [
       "Turns agents' sales brochures for European logistics warehouses into a validated investment database — Claude extracts, deterministic Python decides what can be trusted.",
     tags: ["Python", "Claude API", "Pydantic", "pdfplumber", "SQLite", "Streamlit"],
     metric: "Error-injection test: 34/34 corrupted fields caught",
-    image: "/images/projects/logistics.png",
-    imageFit: "contain",
+    image: "/images/projects/logistics-review.jpg",
     repo: "https://github.com/Ynot1996/logistics-brochure-extractor",
     live: "https://logistics-brochure-extractor-n9em5e6c9es3aoffmes2gx.streamlit.app",
     story: {
@@ -485,7 +484,7 @@ const allProjects: Project[] = [
       "A job search and application assistant for international applicants: junior and intern roles in the UK, Singapore, Japan and Taiwan, from tech to finance and healthcare, filtered by each market's visa and eligibility rules, with AI-drafted CVs, cover letters and interview answers.",
     tags: ["Python", "Streamlit", "PostgreSQL", "SQLAlchemy", "scikit-learn", "Gemini API"],
     metric: "2,700+ junior jobs · 4 markets · fact-checked AI drafts",
-    image: "/images/projects/life200.png",
+    image: "/images/projects/life200-welcome.jpg",
     repo: "https://github.com/Ynot1996/life200",
     live: "https://life200.streamlit.app",
     story: {
@@ -545,7 +544,7 @@ const allProjects: Project[] = [
       "A cozy online town you explore with other people, in the browser or on a phone: a café street where you learn real recipes at the counters, and a chapel where you can light a candle that burns down in real time.",
     tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
     metric: "Live multiplayer · Stripe Checkout · deploys on every push",
-    image: "/images/projects/votive-town.png",
+    image: "/images/projects/votive-winter.jpg",
     repo: "https://github.com/Ynot1996/votive",
     live: "https://132-145-41-124.sslip.io",
     story: {
@@ -617,8 +616,7 @@ const allProjects: Project[] = [
       "A complete personal-finance system — transactions, budgets and savings goals — with one .NET API serving both web and mobile (MAUI).",
     tags: ["C#", ".NET MAUI", "ASP.NET Core", "Docker", "GCP"],
     metric: "Solo build · web + mobile from one API",
-    image: "/images/projects/mypocket.png",
-    imageFit: "fill",
+    image: "/images/projects/mypocket-home.jpg",
     heroPosition: "center 22%",
     repo: "https://github.com/Ynot1996/MyPocketSystem",
     live: "https://mypocket-web-app.azurewebsites.net",
@@ -734,7 +732,7 @@ const allProjects: Project[] = [
     oneLiner: "The site you're on: a static-fast Next.js portfolio whose owner can log in and edit any project in place, backed by a headless CMS and PostgreSQL.",
     tags: ["Next.js", "TypeScript", "Payload CMS", "PostgreSQL", "Tailwind CSS", "Vercel"],
     metric: "Edits go live on save, while visitors still get static pages",
-    image: "/images/projects/portfolio.png",
+    image: "/images/projects/portfolio-journey.jpg",
     repo: "https://github.com/Ynot1996/portfolio_v2",
     story: {
       background: "The first version kept every project, skill and milestone in one TypeScript file. It was fast and simple, but fixing a typo meant a code change, a pull request and a deployment.",
@@ -825,7 +823,7 @@ const allProjects: Project[] = [
       "A stock-forecasting web app that predicts next-session direction and an 80% price range for major US & UK indices — and trains a model on demand for any ticker you type in.",
     tags: ["Python", "Flask", "scikit-learn", "Gradient Boosting", "FinTech"],
     metric: "Walk-forward backtested, no cherry-picking",
-    image: "/images/projects/focusedgroup.png",
+    image: "/images/projects/focusedgroup-outlook.jpg",
     repo: "https://github.com/Ynot1996/focusedgroup",
     live: "https://focusedgroup.onrender.com",
     story: {
@@ -880,7 +878,7 @@ const allProjects: Project[] = [
     oneLiner:
       "A browser Tic-Tac-Toe game drilling front-end fundamentals — state, win detection, clean CSS.",
     tags: ["JavaScript", "CSS", "DOM", "Game"],
-    image: "/images/projects/ooxx.png",
+    image: "/images/projects/ooxx-game.jpg",
     imageFit: "contain",
     repo: "https://github.com/Ynot1996/ooxx",
     live: "https://ynot1996.github.io/ooxx/",
