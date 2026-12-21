@@ -665,62 +665,61 @@ const allProjects: Project[] = [
     dateValue: 202612,
     role: "Solo build · 3D web",
     oneLiner:
-      "My portfolio as a 3D museum: scroll to walk in from a meadow, through a two-storey gallery around a garden court, past each project hung as a painting made in code.",
-    tags: ["TypeScript", "React", "Three.js", "React Three Fiber", "WebGL", "Web Audio"],
-    metric: "7 works · no downloaded models, textures or music",
-    image: "/images/projects/museum.jpg",
+      "My portfolio as a 3D museum in the Cotswolds: scroll to fly in over a lake and walk past each project, hung as a painting made in code, or leave the tour and explore on foot.",
+    tags: ["TypeScript", "React", "Three.js", "React Three Fiber", "WebGL", "GLSL"],
+    metric: "7 works · guided tour or free walking · no downloaded 3D models",
+    image: "/images/projects/museum-pool.jpg",
     repoNote: "Private repository",
     metricsRepo: "https://github.com/Ynot1996/portfolio-v3",
     live: "https://tony-kang-museum.vercel.app",
     story: {
       background:
-        "A portfolio is usually a list. I wanted visitors to walk past the work instead: arrive across a meadow, step through glass doors, and meet each project the way you would in a gallery.",
+        "A portfolio is usually a list. I wanted visitors to walk past the work instead: arrive over the fields, step through glass doors, and meet each project the way you would in a gallery. The museum stands in the Cotswolds, between Birmingham, where I studied, and London, where I live now.",
       challenge:
-        "Make it feel calm and real rather than like a game demo, keep it smooth on an ordinary laptop and on a phone, and build all of it without downloading a single 3D model, texture or music file.",
+        "Make it feel calm and real rather than like a game demo, let people move through it without feeling motion sick, and keep it smooth on an ordinary laptop and on a phone, all without downloading a single 3D model or image texture.",
       approach:
-        "Scrolling moves the camera along a keyframed route: through the lobby, a ground-floor gallery, up a grand stair, along an upper gallery over the court and into a cantilevered room, pausing at each work while its spotlight warms and a label appears. The building is merged geometry with concrete, oak, cedar and plaster textures painted in code; the court has maples and a ginkgo grown from branching rules and 22,000 blades of grass swaying in a shader. Each project is a painting drawn on a canvas as the page loads, with its subject taken from the project: Life200 is a hand-ruled calendar of two hundred days, Votive a winter street at night. The optional music is FM synthesis scheduled with the Web Audio API. Ambient occlusion, bloom, ACES tone mapping and soft shadows finish the image, with lighter settings on phones.",
+        "About 5,000 lines of TypeScript generate the building, landscape, trees, visitors, materials and paintings as the page loads. Each painting takes its subject from its project: Life200 is a hand-ruled calendar of two hundred days, Votive a winter street at night. Early versions made people dizzy, so the tour now keeps camera position and heading as separate curves that never overshoot. Between paintings the visitor only sidesteps, and walking and turning speed are both capped. To keep it light, the building is merged into one mesh per material, plants and animals are instanced, shadows are drawn once, and effects step down when the frame rate drops. The pool outside really reflects the museum: the scene is drawn a second time from below the water, limited to the buildings, sky and nearest trees. In free walking, the same boxes that draw the building also stop the visitor, so there is no physics engine.",
       outcome:
-        "Seven projects on show, each painting linking to its case study on this site, with a link back to this classic version. Next: a game mode where you walk the museum yourself.",
+        "Seven projects on show, each painting linking to its case study on this site. Visitors can follow the scroll-guided tour or walk around with keyboard and mouse, or by touch. It opens on a clear summer day, and one click brings in the live weather in the Cotswolds, or a preview of fog, rain, snow and the four seasons. Every push to main deploys it.",
     },
     architecture: {
       summary:
-        "Scrolling sets where the visitor should be; every frame the camera eases toward it along the route, and each work reacts to how near the visitor is.",
+        "Scrolling sets where the visitor should be, and every frame the camera moves toward it along the route, within a walking pace. In free walking, keys or touch move the visitor and the building's own geometry stops them.",
       layers: [
         {
           title: "Input",
           nodes: [
             { label: "Lenis", sub: "scroll → tour position" },
+            { label: "Free walking", sub: "keyboard · mouse · touch" },
+            { label: "Open-Meteo", sub: "live weather" },
           ],
         },
         {
-          title: "Route",
+          title: "Movement",
           nodes: [
-            { label: "Keyframed path", sub: "Catmull-Rom · a pause at each work" },
+            { label: "Tour route", sub: "position + heading curves · speed caps" },
+            { label: "Collision", sub: "from the building's own geometry" },
           ],
         },
         {
           title: "Scene",
           nodes: [
-            { label: "React Three Fiber", sub: "building · garden · paintings" },
-            { label: "Generated in code", sub: "textures · trees · paintings" },
+            { label: "React Three Fiber", sub: "museum · countryside · weather" },
+            { label: "Generated in code", sub: "materials · trees · paintings" },
           ],
         },
         {
           title: "Render",
           nodes: [
+            { label: "GLSL shaders", sub: "pool reflection · clouds · snow" },
             { label: "Postprocessing", sub: "ambient occlusion · bloom · ACES" },
-          ],
-        },
-        {
-          title: "Sound",
-          nodes: [
-            { label: "Web Audio", sub: "FM synthesis · reverb" },
+            { label: "Adaptive quality", sub: "steps down with the frame rate" },
           ],
         },
         {
           title: "Deploy",
           nodes: [
-            { label: "Vercel", sub: "static build" },
+            { label: "Vercel", sub: "static build on every push" },
           ],
         },
       ],
