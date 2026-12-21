@@ -669,8 +669,7 @@ const allProjects: Project[] = [
     tags: ["TypeScript", "React", "Three.js", "React Three Fiber", "WebGL", "GLSL"],
     metric: "7 works · guided tour or free walking · no downloaded 3D models",
     image: "/images/projects/museum-pool.jpg",
-    repoNote: "Private repository",
-    metricsRepo: "https://github.com/Ynot1996/portfolio-v3",
+    repo: "https://github.com/Ynot1996/portfolio-v3",
     live: "https://tony-kang-museum.vercel.app",
     story: {
       background:
