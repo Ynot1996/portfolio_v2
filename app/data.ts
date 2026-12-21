@@ -482,9 +482,9 @@ const allProjects: Project[] = [
     featured: true,
     role: "Solo build · live",
     oneLiner:
-      "A job search and application assistant for international applicants: junior and intern roles in the UK, Singapore, Japan and Taiwan, filtered by each market's visa and eligibility rules, with AI-drafted CVs, cover letters and interview answers.",
+      "A job search and application assistant for international applicants: junior and intern roles in the UK, Singapore, Japan and Taiwan, from tech to finance and healthcare, filtered by each market's visa and eligibility rules, with AI-drafted CVs, cover letters and interview answers.",
     tags: ["Python", "Streamlit", "PostgreSQL", "SQLAlchemy", "scikit-learn", "Gemini API"],
-    metric: "Live demo · 4 job markets · fact-checked AI drafts",
+    metric: "2,700+ junior jobs · 4 markets · fact-checked AI drafts",
     image: "/images/projects/life200.png",
     repo: "https://github.com/Ynot1996/life200",
     live: "https://life200.streamlit.app",
@@ -494,9 +494,9 @@ const allProjects: Project[] = [
       challenge:
         "Each market has its own barrier: a sponsor licence in the UK, a minimum salary for Singapore's Employment Pass, language requirements in Japan, university requirements in Taiwan. And an LLM that helps with the writing can also invent experience the applicant doesn't have.",
       approach:
-        "Jobs come from Adzuna, Japan Dev and Jooble. Transparent rules tag each one for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker with a Schedule page that puts application days and interview rounds on one calendar (click a day to see and edit it), and interview prep organised by round, with versions of each answer. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
+        "Jobs come from Adzuna, Japan Dev, Jooble and the public careers boards (Greenhouse, Lever and Ashby) of about 130 employers. An employer's own posting links to its application page, replaces the job board's copy, and is hidden once the employer takes it down. Transparent rules sort every job into one of 12 types, from software to finance and healthcare, tag it for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search: a short welcome flow asks for country, visa, field and level, and the list has filters, multi-level sorting and marks for new, seen and applied jobs. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker with a Schedule page that puts application days and interview rounds on one calendar (click a day to see and edit it), and interview prep organised by round, with versions of each answer. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
       outcome:
-        "A working multi-user app, with about 2,700 job postings and 143,000 sponsor-register entries in its database as of December 2026. It's live at life200.streamlit.app: anyone can search, signing in with Google adds the profile, tracker, schedule and interview prep, and AI writing is invite-only on the demo. A GitHub Actions job refreshes the job data every day. Every pull request goes through pytest, strict mypy and Ruff in GitHub Actions.",
+        "A working multi-user app, with over 2,700 junior jobs listed and 143,000 sponsor-register entries in its database as of December 2026. It's live at life200.streamlit.app: anyone can search, signing in with Google adds the profile, tracker, schedule and interview prep, and AI writing is invite-only on the demo. A GitHub Actions job refreshes the job data every day. Every pull request goes through more than 250 tests in pytest, strict mypy and Ruff in GitHub Actions.",
     },
     architecture: {
       summary:
@@ -505,14 +505,14 @@ const allProjects: Project[] = [
         {
           title: "Sources",
           nodes: [
-            { label: "Job sources", sub: "Adzuna · Japan Dev · Jooble" },
+            { label: "Job sources", sub: "Adzuna · Japan Dev · Jooble · 130 employer boards" },
             { label: "Sponsor register", sub: "UK Home Office" },
           ],
         },
         {
           title: "Ingest",
           nodes: [
-            { label: "Tagging + market rules", sub: "visa · language · seniority" },
+            { label: "Tagging + market rules", sub: "job type · visa · language · seniority" },
             { label: "Employer matching", sub: "RapidFuzz" },
             { label: "Daily refresh", sub: "GitHub Actions" },
           ],
@@ -1124,7 +1124,7 @@ export const timeline: Milestone[] = [
     period: "Oct 2026 – now",
     title: "Life200",
     org: "Live",
-    description: "Job search and application assistant for international applicants, with filters for visa and eligibility rules in four markets.",
+    description: "Job search and application assistant for international applicants: junior roles across 12 fields, with filters for visa and eligibility rules in four markets.",
     kind: "project",
     phase: "London",
     slug: "life200",
