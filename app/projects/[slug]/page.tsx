@@ -12,10 +12,12 @@ import {
 import { getArticlesOrNone } from "../../lib/articles";
 import { getContent, PLACEHOLDER_IMAGE } from "../../lib/content";
 import { SHARE_IMAGE } from "../../lib/site";
+import { projectData, projectDescription, projectTitle } from "../../lib/search";
 import { editAttr } from "../../lib/editRef";
 import { EditSlot } from "../../components/edit/bridge";
 import ArchitectureDiagram from "../../components/ArchitectureDiagram";
 import Footer from "../../components/Footer";
+import StructuredData from "../../components/StructuredData";
 
 // New projects added in the CMS render on demand; all pages refresh every minute.
 export const revalidate = 60;
@@ -30,12 +32,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const { projects } = await getContent();
   const project = projects.find((p) => p.slug === params.slug);
   if (!project) return { title: "Project not found" };
-  const title = `${project.title} — Tony Kang`;
+  const title = `${projectTitle(project)} — Tony Kang`;
+  const description = projectDescription(project);
   // share cards are wide: tall screenshots ("contain") would be cut to a strip
   const ownImage = project.image !== PLACEHOLDER_IMAGE && project.imageFit !== "contain";
   return {
     title,
-    description: project.oneLiner,
+    description,
     openGraph: {
       title,
       description: project.oneLiner,
@@ -95,6 +98,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
   return (
     <main>
+      <StructuredData data={projectData(project)} />
       {/* header */}
       <section className="relative">
         <div className="absolute inset-0">

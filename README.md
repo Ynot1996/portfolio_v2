@@ -98,6 +98,18 @@ appears in the menu once something is published.
 
 Section headings, the hero numbers and the contact page text are still in the code.
 
+## Being found
+
+- Every page has its own title, description, canonical address and share picture.
+  A project's title says what it is ("Life200: job search app for international
+  applicants"), taken from the start of its one-liner, so begin one-liners with that
+  ([`app/lib/search.ts`](app/lib/search.ts)).
+- Structured data tells search engines who Tony is and what each project and article is.
+- `/sitemap.xml` and `/robots.txt` follow the CMS: a new project is listed by itself.
+- To see searches and ask Google to read the site, add it to
+  [Google Search Console](https://search.google.com/search-console) and set
+  `GOOGLE_SITE_VERIFICATION` (see [`.env.example`](.env.example)). Then submit the sitemap there.
+
 ## Visits
 
 The homepage total (shown from 500 visits, see `app/lib/site.ts`) and the visit numbers in

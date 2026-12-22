@@ -6,8 +6,13 @@ import { SITE_URL } from "./lib/site";
 // Follows the CMS: a new project or article is listed within about a minute.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ projects }, articles] = await Promise.all([getContent(), getArticlesOrNone()]);
-  const writing = articles.length ? ["/writing", ...articles.map((a) => `/writing/${a.slug}`)] : [];
-  return ["", "/projects", "/contact", ...projects.map((p) => `/projects/${p.slug}`), ...writing].map((path) => ({
-    url: `${SITE_URL}${path}`,
-  }));
+  const page = (path: string, more: Partial<MetadataRoute.Sitemap[number]> = {}) => ({ url: `${SITE_URL}${path}`, ...more });
+  return [
+    page(""),
+    page("/projects"),
+    page("/contact"),
+    ...projects.map((p) => page(`/projects/${p.slug}`)),
+    ...(articles.length ? [page("/writing")] : []),
+    ...articles.map((a) => page(`/writing/${a.slug}`, a.publishedOn ? { lastModified: a.publishedOn } : {})),
+  ];
 }

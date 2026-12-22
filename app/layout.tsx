@@ -38,7 +38,7 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Tony Kang — Software Engineer",
+  title: "Tony Kang — Software Engineer in London",
   description:
     "Tony (Wen-Teng) Kang — London-based software engineer with an MSc Computer Science (Distinction) from the University of Birmingham. Full-stack, AI/ML and fintech projects with an economics and finance background.",
   metadataBase: new URL(SITE_URL),
@@ -52,6 +52,8 @@ export const metadata: Metadata = {
     images: [SHARE_IMAGE],
   },
   twitter: { card: "summary_large_image" },
+  // Proves to Google Search Console whose site this is; unset, no tag is written.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 };
 
 export default async function RootLayout({
