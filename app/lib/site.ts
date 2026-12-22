@@ -1,4 +1,4 @@
-export const SITE_URL = "https://portfolio-v2-eta-liard.vercel.app";
+export const SITE_URL = "https://tonykang.vercel.app";
 
 /** The homepage shows the visit total once it reaches this; the dashboard always does. */
 export const VISITS_SHOWN_FROM = 500;
