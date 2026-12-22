@@ -275,13 +275,20 @@ export default function Traffic({
             {rows.map((r) => (
               <tr key={r.slug} className="border-t border-line">
                 <td className="py-2 pr-4">
-                  <Link href={`/projects/${r.slug}`} className="text-ink hover:text-accent">
+                  <Link href={r.slug === "votive" ? "/dashboard/votive" : `/projects/${r.slug}`} className="text-ink hover:text-accent">
                     {r.title}
                   </Link>
                 </td>
                 <td className="py-2 text-right tabular-nums text-ink">{r.page?.visits ?? 0}</td>
                 <td className="py-2 text-right tabular-nums text-ink">
-                  {r.app ? r.app.visits : <span className="text-muted">{r.slug === "votive" ? "See below" : r.live ? "Not connected" : "No live app"}</span>}
+                  {r.slug === "votive" ? (
+                    // counts its own visitors, on its own server
+                    <Link href="/dashboard/votive" className="text-accent hover:underline">See its numbers</Link>
+                  ) : r.app ? (
+                    r.app.visits
+                  ) : (
+                    <span className="text-muted">{r.live ? "Not connected" : "No live app"}</span>
+                  )}
                 </td>
               </tr>
             ))}

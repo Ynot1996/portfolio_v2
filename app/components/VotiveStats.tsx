@@ -1,6 +1,6 @@
 "use client";
 
-// Dashboard section: Votive's own numbers. Votive counts its visitors itself, by
+// Votive's own numbers, at /dashboard/votive. Votive counts its visitors itself, by
 // person rather than by day, so these are not added to the visits above. Nothing
 // about any one person comes here; that stays in Votive's own dashboard.
 
@@ -139,7 +139,7 @@ export default function VotiveStats() {
         {problem === "login" ? (
           <>
             Votive&apos;s numbers need your CMS account.{" "}
-            <a href="/edit?next=/dashboard" className="text-accent underline">Log in</a>
+            <a href="/edit?next=/dashboard/votive" className="text-accent underline">Log in</a>
           </>
         ) : problem ? (
           <>
