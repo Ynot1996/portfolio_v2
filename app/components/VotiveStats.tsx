@@ -12,6 +12,10 @@ interface Named {
   name: string;
   visitors: number;
 }
+interface Where extends Named {
+  visits: number;
+  avgMinutes: number | null;
+}
 interface Back {
   cohort: number;
   returned: number;
@@ -30,7 +34,8 @@ interface Summary {
   retention: { d1: Back; d7: Back };
   daily: { day: string; visitors: number; visits: number; newVisitors: number }[];
   sources: Named[];
-  countries: Named[];
+  countries: Where[];
+  cities: Where[];
   path: { step: string; visitors: number }[];
   places: (Named & { started: number; finished: number })[];
   dishes: { name: string; cafe: string; started: number; finished: number; stopsAt: string | null }[];
@@ -39,6 +44,8 @@ interface Summary {
 }
 
 const RANGES = [7, 30, 90];
+const HEAD = ["Visitors", "Visits", "Avg stay"];
+const counts = (w: Where) => [w.visitors, w.visits, w.avgMinutes === null ? "–" : `${w.avgMinutes}\u00a0min`];
 const percent = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "–");
 
 /** Every day of the period, with the quiet ones as zero. */
@@ -200,9 +207,21 @@ export default function VotiveStats() {
           empty="Nobody has cooked anything yet."
         />
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Table
+          title="Countries"
+          head={["Country", ...HEAD]}
+          rows={data.countries.map((c) => [c.name === "Unknown" ? c.name : country(c.name), ...counts(c)])}
+          empty="No data yet."
+        />
+        <Table title="Cities" head={["City", ...HEAD]} rows={data.cities.map((c) => [c.name, ...counts(c)])} empty="No data yet." />
+      </div>
+      <p className="text-xs text-muted">
+        A city is a guess from the address, often the nearest big one.{" "}
+        <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">IP Geolocation by DB-IP</a>.
+      </p>
+      <div className="grid gap-4 md:grid-cols-2">
         <Ranking title="Where people come from" rows={data.sources.map((s) => ({ name: s.name, visits: s.visitors }))} empty="No visitors yet." />
-        <Ranking title="Countries" rows={data.countries.map((c) => ({ name: c.name === "Unknown" ? c.name : country(c.name), visits: c.visitors }))} empty="No data yet." />
         <Ranking title="Places they go in" rows={data.places.filter((p) => p.visitors).map((p) => ({ name: p.name, visits: p.visitors }))} empty="Nobody has gone inside yet." />
       </div>
       {since && <p className="text-xs text-muted">Recipes, places and the path to paying are recorded from {since}.</p>}
