@@ -37,7 +37,7 @@ const date = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 const regions = new Intl.DisplayNames(["en"], { type: "region" });
-const country = (code: string) => {
+export const country = (code: string) => {
   try {
     return regions.of(code) ?? code;
   } catch {
@@ -45,11 +45,11 @@ const country = (code: string) => {
   }
 };
 
-function Tile({ label, value, note }: { label: string; value: number; note: string }) {
+export function Tile({ label, value, note }: { label: string; value: number | string; note: string }) {
   return (
     <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
       <div className="text-sm text-muted">{label}</div>
-      <div className="mt-2 text-3xl font-semibold text-ink">{value.toLocaleString("en-GB")}</div>
+      <div className="mt-2 text-3xl font-semibold text-ink">{typeof value === "number" ? value.toLocaleString("en-GB") : value}</div>
       <div className="mt-1 text-xs text-muted">{note}</div>
     </div>
   );
@@ -61,16 +61,28 @@ function axisTop(max: number) {
   return Math.max(4, [1, 2, 5, 10].map((m) => m * unit).find((v) => v >= max)!);
 }
 
-function DailyChart({ daily }: { daily: Report["daily"] }) {
+export function DailyChart({
+  daily,
+  title = "Visits per day",
+  first = "visits",
+  second = "page views",
+}: {
+  daily: Report["daily"];
+  title?: string;
+  /** What the bars count, and the other number given with them. */
+  first?: string;
+  second?: string;
+}) {
+  const heading = (s: string) => s[0].toUpperCase() + s.slice(1);
   const [picked, setPicked] = useState<number | null>(null);
   const top = axisTop(Math.max(...daily.map((d) => d.visits)));
   const shown = picked !== null ? daily[picked] : null;
   return (
     <figure className="rounded-2xl border border-line bg-panel p-5">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold text-ink">Visits per day</span>
+        <span className="text-sm font-semibold text-ink">{title}</span>
         <span className="text-xs text-muted" aria-live="polite">
-          {shown ? `${date(shown.day)}: ${shown.visits} visits, ${shown.views} page views` : "Hover or tap a bar for details"}
+          {shown ? `${date(shown.day)}: ${shown.visits} ${first}, ${shown.views} ${second}` : "Hover or tap a bar for details"}
         </span>
       </figcaption>
       <div className="mt-4 flex gap-3">
@@ -113,8 +125,8 @@ function DailyChart({ daily }: { daily: Report["daily"] }) {
             <thead className="text-xs text-muted">
               <tr>
                 <th className="py-1 font-medium">Day</th>
-                <th className="py-1 text-right font-medium">Visits</th>
-                <th className="py-1 text-right font-medium">Page views</th>
+                <th className="py-1 text-right font-medium">{heading(first)}</th>
+                <th className="py-1 text-right font-medium">{heading(second)}</th>
               </tr>
             </thead>
             <tbody>
@@ -133,7 +145,7 @@ function DailyChart({ daily }: { daily: Report["daily"] }) {
   );
 }
 
-function Ranking({ title, rows, empty }: { title: string; rows: { name: string; visits: number }[]; empty: string }) {
+export function Ranking({ title, rows, empty }: { title: string; rows: { name: string; visits: number }[]; empty: string }) {
   return (
     <div className="rounded-2xl border border-line bg-panel p-5">
       <h3 className="text-sm font-semibold text-ink">{title}</h3>
@@ -212,7 +224,7 @@ export default function Traffic({
   const rows = projects
     .map((p) => ({ ...p, page: page(p.slug), app: app(p.slug) }))
     .sort((a, b) => (b.page?.visits ?? 0) + (b.app?.visits ?? 0) - (a.page?.visits ?? 0) - (a.app?.visits ?? 0));
-  const unconnected = rows.some((r) => r.live && !r.app);
+  const unconnected = rows.some((r) => r.live && !r.app && r.slug !== "votive");
 
   return (
     <div className="grid gap-4">
@@ -269,7 +281,7 @@ export default function Traffic({
                 </td>
                 <td className="py-2 text-right tabular-nums text-ink">{r.page?.visits ?? 0}</td>
                 <td className="py-2 text-right tabular-nums text-ink">
-                  {r.app ? r.app.visits : <span className="text-muted">{r.live ? "Not connected" : "No live app"}</span>}
+                  {r.app ? r.app.visits : <span className="text-muted">{r.slug === "votive" ? "See below" : r.live ? "Not connected" : "No live app"}</span>}
                 </td>
               </tr>
             ))}
