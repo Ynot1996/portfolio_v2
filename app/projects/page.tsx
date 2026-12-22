@@ -15,7 +15,7 @@ export default async function ProjectsIndex() {
   const { projects } = await getContent();
   return (
     <main className="pt-16">
-      <Projects projects={projects} />
+      <Projects projects={projects} heading="h1" />
       <Footer />
     </main>
   );
