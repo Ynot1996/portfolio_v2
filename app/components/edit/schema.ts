@@ -69,10 +69,10 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
     fields: [
       { name: "title", label: "Title", kind: "text", required: true },
       { name: "slug", label: "Page address", kind: "slug", required: true, help: "The page lives at /projects/<address>." },
-      { name: "categories", label: "Types", kind: "multi", options: categories, required: true },
+      { name: "categories", label: "Types", kind: "multi", options: [...categories], required: true },
       { name: "rank", label: "Position", kind: "number", help: "1 comes first. Left empty, it goes after the numbered ones." },
-      { name: "dateValue", label: "Month", kind: "month", required: true, help: "The latest month, used when visitors sort by date." },
-      { name: "period", label: "Timeline text", kind: "text", help: "e.g. Jun 2026, or 2023 – 2026" },
+      { name: "dateValue", label: "Started", kind: "month", required: true, help: "The month work began, used when visitors sort by date." },
+      { name: "period", label: "Timeline text", kind: "text", help: "e.g. Mar 2026, Jun – Sep 2026, or Oct 2026 – now" },
       { name: "oneLiner", label: "Summary", kind: "textarea" },
       { name: "role", label: "Role", kind: "text" },
       { name: "tags", label: "Stack", kind: "tags" },
@@ -87,12 +87,12 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
         fields: [
           { name: "background", label: "Background", kind: "textarea" },
           { name: "challenge", label: "The challenge", kind: "textarea" },
-          { name: "approach", label: "Approach", kind: "textarea" },
+          { name: "approach", label: "Approach", kind: "textarea", help: "Start a line with - to make a list." },
           { name: "outcome", label: "Outcome", kind: "textarea" },
         ],
       },
       { name: "repo", label: "Source code", kind: "url", section: "Links" },
-      { name: "repoNote", label: "Note when the code isn't public", kind: "text", section: "Links" },
+      { name: "repoNote", label: "Text on the source button", kind: "text", section: "Links", help: "Left empty it says View source. Without a link, this is shown as a note." },
       { name: "live", label: "Live demo", kind: "url", section: "Links" },
       {
         name: "imagePath",
@@ -104,9 +104,9 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
       { name: "imageFit", label: "Image fit", kind: "select", options: ["cover", "contain", "fill"], section: "Image" },
       {
         name: "architecture",
-        label: "System architecture",
+        label: "System design",
         kind: "group",
-        section: "Architecture",
+        section: "System design",
         fields: [
           { name: "summary", label: "Summary", kind: "textarea" },
           {
@@ -126,6 +126,35 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
                   { name: "sub", label: "Small text", kind: "text" },
                 ],
               },
+            ],
+          },
+          {
+            name: "flow",
+            label: "Walk-through",
+            kind: "group",
+            fields: [
+              { name: "title", label: "Title", kind: "text", help: "e.g. Follow one edit" },
+              {
+                name: "steps",
+                label: "Steps",
+                kind: "list",
+                row: "step",
+                fields: [
+                  { name: "box", label: "Box it lights up", kind: "text", required: true, help: "Written exactly as on the box." },
+                  { name: "text", label: "What happens", kind: "textarea", required: true },
+                ],
+              },
+            ],
+          },
+          {
+            name: "decisions",
+            label: "Design choices",
+            kind: "list",
+            row: "choice",
+            fields: [
+              { name: "choice", label: "Choice", kind: "text", required: true },
+              { name: "why", label: "Why", kind: "textarea" },
+              { name: "cost", label: "What it costs", kind: "textarea" },
             ],
           },
         ],

@@ -22,7 +22,7 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
         transition={{ duration: 0.35 }}
       >
         <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-panel transition-all hover:-translate-y-1 hover:border-accent/40 hover:shadow-lift">
-          {/* image — links to case study */}
+          {/* image — links to the project's page */}
           <Link
             href={`/projects/${project.slug}`}
             className="relative block aspect-[16/9] overflow-hidden bg-panel2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -79,11 +79,11 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
 
           {/* body */}
           <div className="flex flex-1 flex-col p-5">
-            <p {...edit("oneLiner")} className="text-sm leading-relaxed text-muted line-clamp-3">
+            <p {...edit("oneLiner")} className="text-sm leading-relaxed text-muted">
               {project.oneLiner}
             </p>
 
-            <ul {...edit("tags")} className="mt-4 flex flex-wrap gap-2 pb-1">
+            <ul {...edit("tags")} className="mb-5 mt-4 flex flex-wrap gap-2">
               {project.tags.slice(0, 4).map((t) => (
                 <li
                   key={t}
@@ -114,7 +114,7 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
                   href={`/projects/${project.slug}`}
                   className="inline-flex items-center gap-1 text-sm font-medium text-ink transition-colors hover:text-accent"
                 >
-                  Case study <FiArrowUpRight className="h-4 w-4" aria-hidden />
+                  Details <FiArrowUpRight className="h-4 w-4" aria-hidden />
                 </Link>
               </div>
             </div>

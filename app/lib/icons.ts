@@ -22,7 +22,9 @@ import {
   SiScikitlearn,
   SiLangchain,
   SiPytest,
+  SiHtml5,
 } from "react-icons/si";
+import { GrOracle } from "react-icons/gr";
 import { FaAws } from "react-icons/fa";
 import { VscAzure } from "react-icons/vsc";
 import { TbDatabase, TbServer, TbCode, TbApi } from "react-icons/tb";
@@ -46,6 +48,8 @@ export const ICONS: Record<string, IconType> = {
   SiScikitlearn,
   SiLangchain,
   SiPytest,
+  SiHtml5,
+  GrOracle,
   FaAws,
   VscAzure,
   TbDatabase,

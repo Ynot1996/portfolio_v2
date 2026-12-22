@@ -66,6 +66,8 @@ function toArchitecture(v: unknown): Architecture | undefined {
   return {
     summary: a.summary || undefined,
     layers: a.layers.map((l) => ({ title: l?.title ?? "", nodes: Array.isArray(l?.nodes) ? l.nodes : [] })),
+    flow: Array.isArray(a.flow?.steps) && a.flow.steps.length ? { title: a.flow.title ?? "", steps: a.flow.steps } : undefined,
+    decisions: Array.isArray(a.decisions) && a.decisions.length ? a.decisions : undefined,
   };
 }
 

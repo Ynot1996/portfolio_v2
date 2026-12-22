@@ -6,7 +6,7 @@ import { getContent } from "../lib/content";
 export const metadata: Metadata = {
   title: "Projects — Tony Kang",
   description:
-    "Full-stack, AI/ML, fintech and coursework projects by Tony Kang, each with a full case study and system architecture.",
+    "Full-stack, AI/ML, fintech and coursework projects by Tony Kang, each with its story, system design and results.",
 };
 
 export const revalidate = 60;

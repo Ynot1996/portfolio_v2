@@ -748,6 +748,140 @@ const lamp: L = (x, G) => (
   </g>
 );
 
+/* ------------------- the places I built: Votive Town and the museum ------------------- */
+/** a snowy town house over a lit shopfront with a striped awning */
+const townHouse = (wall: string, side: string, shop: string, stripe: string, curved: boolean): L => (x, G) => (
+  <g>
+    {base(x, G, 96)}
+    <rect x={x - 46} y={G - 128} width={92} height={128} fill={wall} />
+    <rect x={x + 30} y={G - 128} width={16} height={128} fill={side} />
+    {curved ? (
+      <>
+        <path d={`M ${x - 46} ${G - 128} Q ${x - 44} ${G - 158} ${x - 20} ${G - 162} Q ${x} ${G - 204} ${x + 20} ${G - 162} Q ${x + 44} ${G - 158} ${x + 46} ${G - 128} Z`} fill={wall} />
+        <path d={`M ${x - 47} ${G - 128} Q ${x - 45} ${G - 160} ${x - 20} ${G - 164} Q ${x} ${G - 206} ${x + 20} ${G - 164} Q ${x + 45} ${G - 160} ${x + 47} ${G - 128}`} fill="none" stroke="#f4f7fb" strokeWidth={7} strokeLinecap="round" />
+      </>
+    ) : (
+      <>
+        <polygon points={`${x - 46},${G - 126} ${x},${G - 192} ${x + 46},${G - 126}`} fill={side} />
+        <path d={`M ${x - 53} ${G - 122} L ${x} ${G - 196} L ${x + 53} ${G - 122}`} fill="none" stroke="#f4f7fb" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    )}
+    <circle cx={x} cy={G - 150} r={7} fill="#fcd34d" />
+    {[-28, 12].map((dx) => (
+      <g key={dx}>
+        <rect x={x + dx - 7} y={G - 112} width={30} height={34} fill="#26354d" />
+        <rect x={x + dx} y={G - 112} width={16} height={34} fill="#fde08a" />
+        <path d={`M ${x + dx + 8} ${G - 112} v 34 M ${x + dx} ${G - 95} h 16`} stroke="#fff7e0" strokeWidth={1.6} />
+      </g>
+    ))}
+    <rect x={x - 46} y={G - 60} width={92} height={60} fill={shop} />
+    <rect x={x - 38} y={G - 40} width={48} height={30} fill="#ffe7a8" />
+    <rect x={x + 18} y={G - 42} width={20} height={42} fill="#2b2230" />
+    <rect x={x + 22} y={G - 37} width={12} height={18} fill="#ffe7a8" />
+    {Array.from({ length: 8 }, (_, i) => (
+      <rect key={i} x={x - 50 + i * 12.5} y={G - 62} width={12.5} height={15} fill={i % 2 ? "#ffffff" : stripe} />
+    ))}
+  </g>
+);
+
+const xmasTree: L = (x, G) => (
+  <g>
+    {base(x, G, 70)}
+    <rect x={x - 5} y={G - 20} width={10} height={20} fill="#4a3426" />
+    {[0, 1, 2].map((i) => (
+      <polygon key={i} points={`${x - 46 + i * 10},${G - 16 - i * 44} ${x},${G - 94 - i * 42} ${x + 46 - i * 10},${G - 16 - i * 44}`} fill={i % 2 ? "#2c6b49" : "#24583c"} />
+    ))}
+    {[[-26, 26], [4, 34], [28, 24], [-14, 62], [14, 70], [-6, 100], [10, 118], [0, 142]].map(([dx, dy], i) => (
+      <circle key={i} cx={x + dx} cy={G - dy} r={4.4} fill={["#fcd34d", "#f87171", "#fef3c7"][i % 3]} />
+    ))}
+    <polygon points={`${x},${G - 198} ${x + 4},${G - 186} ${x + 15},${G - 186} ${x + 6},${G - 178} ${x + 10},${G - 166} ${x},${G - 173} ${x - 10},${G - 166} ${x - 6},${G - 178} ${x - 15},${G - 186} ${x - 4},${G - 186}`} fill="#fde047" />
+  </g>
+);
+
+const bulbs = (x0: number, x1: number, dy: number): L => (x, G) => (
+  <g>
+    <path d={`M ${x + x0} ${G - dy} Q ${x + (x0 + x1) / 2} ${G - dy + 34} ${x + x1} ${G - dy}`} stroke="#1f2937" strokeWidth={1.8} fill="none" />
+    {Array.from({ length: 7 }, (_, i) => {
+      const t = (i + 0.5) / 7;
+      return <circle key={i} cx={x + x0 + (x1 - x0) * t} cy={G - dy + 68 * t * (1 - t) + 4} r={4} fill={i % 2 ? "#fcd34d" : "#fff3c4"} />;
+    })}
+  </g>
+);
+
+/** the museum: a pale hall with a glass front and a timber lantern, and the east wing under its flowing roof */
+const museum: L = (x, G) => (
+  <g>
+    {base(x, G, 330)}
+    <rect x={x - 158} y={G - 88} width={120} height={88} fill="#cfc7ba" />
+    <rect x={x - 158} y={G - 88} width={26} height={88} fill="#b3aa9b" />
+    <rect x={x - 124} y={G - 70} width={76} height={70} fill="#ffe2ad" />
+    <rect x={x - 124} y={G - 70} width={76} height={70} fill="#5b7387" opacity={0.28} />
+    <circle cx={x - 72} cy={G - 34} r={19} fill="#b8432a" />
+    <circle cx={x - 88} cy={G - 26} r={13} fill="#d2622d" />
+    <rect x={x - 76} y={G - 20} width={5} height={20} fill="#3a2a22" />
+    {Array.from({ length: 8 }, (_, i) => (
+      <rect key={i} x={x - 125 + i * 11} y={G - 70} width={2.4} height={70} fill="#231d19" />
+    ))}
+    <rect x={x - 125} y={G - 47} width={78} height={2.6} fill="#231d19" />
+    <rect x={x - 132} y={G - 50} width={62} height={6} fill="#ebe5da" />
+    <rect x={x - 144} y={G - 128} width={104} height={40} fill="#dcd5c9" />
+    <rect x={x - 104} y={G - 120} width={62} height={27} fill="#ffdf9f" />
+    {[0, 1, 2, 3].map((i) => (
+      <rect key={i} x={x - 104 + i * 20} y={G - 120} width={2.4} height={27} fill="#231d19" />
+    ))}
+    {/* the lantern on the roof */}
+    <polygon points={`${x - 142},${G - 128} ${x - 142},${G - 154} ${x - 92},${G - 146} ${x - 92},${G - 128}`} fill="#ffc97a" />
+    {Array.from({ length: 9 }, (_, i) => (
+      <rect key={i} x={x - 142 + i * 6} y={G - 152 + i * 0.95} width={2.6} height={24 - i * 0.95} fill="#8a5a34" />
+    ))}
+    <polygon points={`${x - 148},${G - 153} ${x - 148},${G - 159} ${x - 86},${G - 149} ${x - 86},${G - 143}`} fill="#b7afa2" />
+    {/* the glass link, then the east wing */}
+    <rect x={x - 38} y={G - 40} width={44} height={40} fill="#a9c3cd" opacity={0.75} />
+    <rect x={x - 38} y={G - 44} width={48} height={5} fill="#f3f1ec" />
+    <path d={`M ${x + 4} ${G} L ${x + 4} ${G - 52} Q ${x + 70} ${G - 78} ${x + 140} ${G - 78} L ${x + 140} ${G} Z`} fill="#ffe9c4" />
+    <path d={`M ${x + 4} ${G} L ${x + 4} ${G - 52} Q ${x + 70} ${G - 78} ${x + 140} ${G - 78} L ${x + 140} ${G} Z`} fill="#6f8c9b" opacity={0.36} />
+    {Array.from({ length: 11 }, (_, i) => (
+      <rect key={i} x={x + 6 + i * 13} y={G - 54 - Math.min(24, i * 3.4)} width={2.2} height={54 + Math.min(24, i * 3.4)} fill="#f7f5f0" />
+    ))}
+    <circle cx={x + 92} cy={G - 24} r={17} fill="none" stroke="#a83a2e" strokeWidth={5} />
+    <path d={`M ${x - 10} ${G - 56} C ${x + 40} ${G - 62} ${x + 78} ${G - 96} ${x + 122} ${G - 98} C ${x + 148} ${G - 100} ${x + 164} ${G - 112} ${x + 172} ${G - 124} C ${x + 172} ${G - 102} ${x + 152} ${G - 84} ${x + 122} ${G - 84} C ${x + 78} ${G - 84} ${x + 42} ${G - 50} ${x - 10} ${G - 50} Z`} fill="#fbfaf7" />
+    <path d={`M ${x + 172} ${G - 124} C ${x + 172} ${G - 102} ${x + 152} ${G - 84} ${x + 122} ${G - 84} C ${x + 78} ${G - 84} ${x + 42} ${G - 50} ${x - 10} ${G - 50}`} fill="none" stroke="#cfc9be" strokeWidth={3} />
+  </g>
+);
+
+/* ------------------------------- what comes next ------------------------------- */
+const cone: L = (x, G) => (
+  <g>
+    <rect x={x - 13} y={G - 5} width={26} height={5} fill="#c2410c" />
+    <polygon points={`${x - 10},${G - 5} ${x - 2.5},${G - 38} ${x + 2.5},${G - 38} ${x + 10},${G - 5}`} fill="#f97316" />
+    <polygon points={`${x - 7.4},${G - 16} ${x - 5.1},${G - 26} ${x + 5.1},${G - 26} ${x + 7.4},${G - 16}`} fill="#fff7ed" />
+  </g>
+);
+
+/** a building on its way up, with its crane: the chapter still being written */
+const buildingSite: L = (x, G) => (
+  <g>
+    {base(x, G, 200)}
+    {[0, 1, 2].map((f) => (
+      <rect key={f} x={x - 84} y={G - 52 - f * 46} width={138} height={7} fill="#94a3b8" />
+    ))}
+    {[-84, -40, 4, 47].map((dx, i) => (
+      <rect key={dx} x={x + dx} y={G - (i === 3 ? 108 : 178)} width={7} height={i === 3 ? 108 : 178} fill="#7c8a9c" />
+    ))}
+    <rect x={x - 77} y={G - 45} width={37} height={45} fill="#5b6b7d" />
+    <rect x={x - 33} y={G - 45} width={37} height={45} fill="#fde68a" opacity={0.85} />
+    <rect x={x - 77} y={G - 91} width={37} height={39} fill="#5b6b7d" />
+    <path d={`M ${x + 104} ${G} V ${G - 268} M ${x + 120} ${G} V ${G - 268}`} stroke="#eab308" strokeWidth={5} />
+    {Array.from({ length: 12 }, (_, i) => (
+      <path key={i} d={`M ${x + 104} ${G - i * 22} l 16 -22`} stroke="#ca8a04" strokeWidth={2.5} />
+    ))}
+    <path d={`M ${x - 62} ${G - 262} H ${x + 168} M ${x + 112} ${G - 300} L ${x - 50} ${G - 264} M ${x + 112} ${G - 300} L ${x + 160} ${G - 264} M ${x + 112} ${G - 300} V ${G - 262}`} stroke="#eab308" strokeWidth={4.5} fill="none" />
+    <rect x={x + 142} y={G - 260} width={24} height={20} fill="#6b7280" />
+    <path d={`M ${x - 18} ${G - 260} V ${G - 208}`} stroke="#cbd5e1" strokeWidth={2} />
+    <rect x={x - 40} y={G - 208} width={44} height={7} fill="#94a3b8" />
+  </g>
+);
+
 /** several landmarks around one point, offsets in drawing units */
 const scene = (...parts: [L, number][]): L => (x, G) => (
   <g>
@@ -786,8 +920,21 @@ export const LANDMARKS: Record<Phase, L[]> = {
     scene([blocks(29, city, 50, 120), 0], [londonEye, -200], [lamp, -60], [westminster, 210]),
     scene([blocks(31, city, 70, 160), 0], [stPauls, -220], [walkieTalkie, -80], [shard, 40], [gherkin, 160], [tower(40, 190, "#6b7a8c", "#566373", 5), 250]),
     scene([blocks(37, city, 40, 110), 0], [parkTree, -280], [parkTree, -240], [battersea, -40], [parkTree, 170], [lamp, 220], [parkTree, 270]),
+    scene(
+      [treeline(41), 0],
+      [townHouse("#9fb4d6", "#7f95bb", "#27406b", "#e24a4a", false), -262],
+      [townHouse("#f1b9c4", "#d998a6", "#8f2740", "#c2314c", true), -160],
+      [xmasTree, -78],
+      [bulbs(-262, -160, 122), 0],
+      [bulbs(-160, -78, 118), 0],
+      [museum, 128],
+      [lamp, -24],
+    ),
   ],
 };
+
+/** Stands beyond the last stop, whatever that is. */
+export const NEXT_SCENE: L = scene([treeline(43), 0], [cone, -190], [cone, -152], [buildingSite, 0], [cone, 176], [cone, 214]);
 
 /* small landmark icons for the phase labels */
 export function PhaseIcon({ phase }: { phase: Phase }) {

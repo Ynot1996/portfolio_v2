@@ -18,7 +18,8 @@ import type { Milestone, MilestoneKind, Phase } from "../data";
 import { editAttr } from "../lib/editRef";
 import { EditSlot } from "./edit/bridge";
 import { SideF1, TopF1 } from "./journey/cars";
-import { LANDMARKS, PHASE_STYLE, PhaseIcon, SceneryDefs } from "./journey/scenery";
+import { LANDMARKS, NEXT_SCENE, PHASE_STYLE, PhaseIcon, SceneryDefs } from "./journey/scenery";
+import { JOURNEY_GO } from "./SmoothLinks";
 
 const kindIcon: Record<MilestoneKind, IconType> = {
   work: FiBriefcase,
@@ -72,11 +73,28 @@ function Card({ m, lit = false, onDrive }: { m: Milestone; lit?: boolean; onDriv
           onClick={(e) => e.stopPropagation()}
           className="mt-2 inline-flex items-center gap-1 rounded text-xs font-medium text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent"
         >
-          Case study <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+          Details <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       )}
       <EditSlot action="item" type="milestones" id={m.id} label={m.title} />
     </motion.div>
+  );
+}
+
+/** The stop after the last one: the road is still being built. */
+function NextCard() {
+  return (
+    <div className="rounded-2xl border border-dashed border-muted/40 bg-panel/60 p-4">
+      <span className="font-mono text-[11px] text-muted">Next stop</span>
+      <h3 className="mt-2 font-display text-sm font-semibold leading-snug tracking-tight text-ink">Your team?</h3>
+      <p className="mt-0.5 text-xs leading-relaxed text-muted">Open to graduate and junior roles in the UK.</p>
+      <Link
+        href="/contact"
+        className="mt-2 inline-flex items-center gap-1 rounded text-xs font-medium text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        Get in touch <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+      </Link>
+    </div>
   );
 }
 
@@ -161,10 +179,23 @@ function buildRoute(timeline: Milestone[]) {
         pieces.push({ phase: flat[i + 1].phase, pts: h2 });
       }
     }
-    const last = pos[pos.length - 1];
-    const lastLtr = rows[rows.length - 1].ltr;
-    pieces.push({ phase: flat[flat.length - 1].phase, pts: [last, { x: last.x + (lastLtr ? lead : -lead), y: last.y }] });
   }
+
+  // Past the last stop the road carries on: along the row, round its end and down,
+  // fading out where the next chapter will join. With room left on the row there is
+  // a "next stop" on it, and something being built on the way there.
+  const last = pos[pos.length - 1];
+  const lastRow = rows[rows.length - 1];
+  const dir = lastRow.ltr ? 1 : -1;
+  const endX = lastRow.ltr ? START + (PER_ROW - 1) * COLGAP : START;
+  const tail: Pt[][] = [];
+  if (last.x !== endX) tail.push([last, { x: endX, y: last.y }]);
+  {
+    const k = BEND * (4 / 3) * dir;
+    const end = { x: endX, y: last.y };
+    tail.push(splitCubic([end, { x: endX + k, y: last.y }, { x: endX + k, y: last.y + ROWGAP }, { x: endX, y: last.y + ROWGAP }])[0]);
+  }
+  const next = last.x !== endX ? { x: last.x + dir * COLGAP, y: last.y } : null;
   const ROUTE = `M ${pieces[0].pts[0].x} ${pieces[0].pts[0].y} ${pieces.map(seg).join(" ")}`;
 
   // roadside landmarks: a small scene in the gap between each pair of
@@ -183,7 +214,7 @@ function buildRoute(timeline: Milestone[]) {
     });
   }
 
-  return { groups, flat, rows, pos, W, H, pieces, ROUTE, sights };
+  return { groups, flat, rows, pos, W, H, pieces, ROUTE, sights, tail, next, tailPhase: flat[flat.length - 1].phase };
 }
 type Route = ReturnType<typeof buildRoute>;
 
@@ -205,7 +236,9 @@ function Kerb({ d, phase }: { d: string; phase: Phase }) {
 }
 
 function SideSnake({ route }: { route: Route }) {
-  const { flat, rows, pos, W, H, pieces, ROUTE, sights } = route;
+  const { flat, rows, pos, W, H, pieces, ROUTE, sights, tail, next, tailPhase } = route;
+  const TAIL = `M ${tail[0][0].x} ${tail[0][0].y} ${tail.map((pts) => seg({ phase: tailPhase, pts })).join(" ")}`;
+  const tailY = pos[pos.length - 1].y;
   const wrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const carRef = useRef<SVGGElement>(null);
@@ -322,6 +355,16 @@ function SideSnake({ route }: { route: Route }) {
     [s, place, reduced]
   );
 
+  // a link like /#journey:mypocket brings the page here, then the car drives over
+  useEffect(() => {
+    const go = (e: Event) => {
+      const i = flat.findIndex((m) => m.slug === (e as CustomEvent<string>).detail);
+      if (i > -1 && wrapRef.current?.offsetParent) driveTo(i);
+    };
+    window.addEventListener(JOURNEY_GO, go);
+    return () => window.removeEventListener(JOURNEY_GO, go);
+  }, [flat, driveTo]);
+
   // ← / → (or A / D) drive between stops while the road is on screen
   useEffect(() => {
     if (!inView) return;
@@ -397,7 +440,31 @@ function SideSnake({ route }: { route: Route }) {
               <stop offset="100%" style={{ stopColor: "rgb(var(--up))" }} />
             </linearGradient>
             <SceneryDefs />
+            <linearGradient id="tailFade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={tailY + 24} y2={tailY + ROWGAP / 2 - 8}>
+              <stop offset="0%" stopColor="white" />
+              <stop offset="100%" stopColor="black" />
+            </linearGradient>
+            <mask id="tailMask" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+              <rect width={W} height={H} fill="url(#tailFade)" />
+            </mask>
           </defs>
+
+          {/* the road beyond the last stop, drawn first so the rest sits on it */}
+          {next && (
+            <g transform={`translate(${(pos[pos.length - 1].x + next.x) / 2} ${tailY - VERGE_Y}) scale(${SCENE})`} opacity={0.85} aria-hidden>
+              {NEXT_SCENE(0, 0)}
+            </g>
+          )}
+          <g mask="url(#tailMask)">
+            <path d={TAIL} stroke={PHASE_STYLE[tailPhase].verge} strokeWidth={10} transform={`translate(0 ${-VERGE_Y})`} />
+            <path d={TAIL} stroke="black" strokeOpacity={0.4} strokeWidth={22} filter="url(#roadBlur)" transform="translate(0 11)" />
+            <path d={TAIL} stroke="#121217" strokeWidth={18} transform="translate(0 7)" />
+            <path d={TAIL} stroke="#26262e" strokeWidth={18} transform="translate(0 4)" />
+            <Kerb d={TAIL} phase={tailPhase} />
+            <path d={TAIL} stroke="#30303a" strokeWidth={12} />
+            <path d={TAIL} stroke="#3d3d48" strokeWidth={4} transform="translate(0 -2.5)" />
+            <path d={TAIL} stroke="white" strokeOpacity={0.5} strokeWidth={1} strokeDasharray="6 8" />
+          </g>
 
           {/* roadside landmarks, standing on the verge behind the road */}
           {sights.map(({ phase, x, y, k }) => {
@@ -433,8 +500,8 @@ function SideSnake({ route }: { route: Route }) {
             style={{ filter: "drop-shadow(0 0 4px rgb(var(--accent) / 0.8))" }}
           />
 
-          {/* start and finish lines */}
-          {[pieces[0].pts[0], pieces[pieces.length - 1].pts[1]].map((p, k) => (
+          {/* the start line */}
+          {[pieces[0].pts[0]].map((p, k) => (
             <g key={k} transform={`translate(${p.x - 4} ${p.y - 9})`}>
               {Array.from({ length: 12 }, (_, i) => (
                 <rect key={i} x={(i % 2) * 4} y={Math.floor(i / 2) * 3} width={4} height={3} fill={(i + Math.floor(i / 2)) % 2 ? "#111" : "white"} />
@@ -507,12 +574,18 @@ function SideSnake({ route }: { route: Route }) {
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
-            className="absolute"
+            data-stop={m.slug}
+            className="absolute scroll-mt-40"
             style={{ left: pos[i].x - CARD_W / 2, top: pos[i].y + 18, width: CARD_W }}
           >
             <Card m={m} lit={active === i} onDrive={() => driveTo(i)} />
           </div>
         ))}
+        {next && (
+          <div className="absolute" style={{ left: next.x - CARD_W / 2, top: next.y + 18, width: CARD_W }}>
+            <NextCard />
+          </div>
+        )}
       </div>
       <p className="sr-only" aria-live="polite">
         {active !== null && flat[active] ? `Stopped at ${flat[active].title}, ${flat[active].period}` : ""}
@@ -614,7 +687,7 @@ function TopRoad({ groups }: { groups: Route["groups"] }) {
                 {g.items.map((m) => {
                   const i = ++idx;
                   return (
-                    <li key={m.id ?? m.title} ref={(el) => { itemRefs.current[i] = el; }} className="relative">
+                    <li key={m.id ?? m.title} ref={(el) => { itemRefs.current[i] = el; }} data-stop={m.slug} className="relative">
                       <span
                         aria-hidden
                         className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full ring-2 ring-white"
@@ -628,6 +701,18 @@ function TopRoad({ groups }: { groups: Route["groups"] }) {
             </div>
           );
         })}
+
+        {/* the road goes on */}
+        <div className="relative pb-16 pt-3" style={{ paddingLeft: M_INDENT }}>
+          <div
+            aria-hidden
+            className="absolute bottom-0 top-0 [mask-image:linear-gradient(to_bottom,black_30%,transparent)]"
+            style={{ left: M_ROAD_X - M_ROAD_W / 2, width: M_ROAD_W, background: kerbGradient(PHASE_STYLE[groups[groups.length - 1].phase].kerb) }}
+          >
+            <div className="absolute inset-y-0 left-[2px] right-[2px] bg-[#2f2f38]" />
+          </div>
+          <NextCard />
+        </div>
       </div>
     </div>
   );
