@@ -6,7 +6,6 @@ import { getArticlesOrNone } from "../lib/articles";
 import { getContent, VISITS_URL } from "../lib/content";
 import OwnerMetrics from "../components/OwnerMetrics";
 import Traffic from "../components/Traffic";
-import VotiveStats from "../components/VotiveStats";
 
 export const metadata: Metadata = {
   title: "Owner dashboard",
@@ -62,13 +61,6 @@ export default async function Dashboard() {
           <p className="text-sm text-muted">Set CMS_URL to count visits.</p>
         )}
       </section>
-
-      {VISITS_URL && (
-        <section className="mt-14">
-          <h2 className="mb-4 font-display text-xl font-semibold tracking-tight">Votive</h2>
-          <VotiveStats />
-        </section>
-      )}
 
       <section className="mt-14">
         <h2 className="font-display text-xl font-semibold tracking-tight">GitHub</h2>

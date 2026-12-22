@@ -9,7 +9,7 @@ function startEditing() {
   localStorage.setItem(EDITOR_FLAG, "on");
   // the dashboard sends people here to log in; anything else starts on the homepage
   const next = new URLSearchParams(window.location.search).get("next");
-  window.location.assign(next === "/dashboard" ? next : "/"); // full load, so the editor starts
+  window.location.assign(next && ["/dashboard", "/dashboard/votive"].includes(next) ? next : "/"); // full load, so the editor starts
 }
 
 export default function EditLogin() {

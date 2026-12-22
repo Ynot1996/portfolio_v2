@@ -1,12 +1,13 @@
 "use client";
 
-// Dashboard section: Votive's own numbers. Votive counts its visitors itself, by
-// person rather than by day, so these are not added to the visits above. Nothing
-// about any one person comes here; that stays in Votive's own dashboard.
+// How Votive is doing, at /dashboard/votive: the numbers that matter for running the
+// game, not all of them. Is it growing, do people come back, do they play, where do
+// they stop, does it earn. Everything else, and anything about one person, stays in
+// Votive's own dashboard. Votive counts people itself, not visits a day as here.
 
 import { useCallback, useEffect, useState } from "react";
 import { FiExternalLink } from "react-icons/fi";
-import { country, DailyChart, Ranking, Tile } from "./Traffic";
+import { country, DailyChart, Tile } from "./Traffic";
 
 interface Named {
   name: string;
@@ -21,25 +22,34 @@ interface Back {
   returned: number;
   rate: number | null;
 }
-interface Summary {
+interface Period {
+  visitors: number;
+  newVisitors: number;
+  avgMinutes: number | null;
+}
+interface Summary extends Period {
   live: string;
   days: number;
   recordedSince: number | null;
   leftOut: { owner: number; bots: number };
   online: number;
+  peak: number;
   active: { today: number; week: number; month: number };
-  visitors: number;
   allTime: number;
-  avgMinutes: number | null;
-  retention: { d1: Back; d7: Back };
+  /** The same for the period before; null when Votive hadn't started counting. */
+  before: Period | null;
+  retention: { d1: Back; d7: Back; d30: Back };
   daily: { day: string; visitors: number; visits: number; newVisitors: number }[];
-  sources: Named[];
+  sources: Where[];
   countries: Where[];
   cities: Where[];
   path: { step: string; visitors: number }[];
-  places: (Named & { started: number; finished: number })[];
+  did: Named[];
+  loadSeconds: number | null;
   dishes: { name: string; cafe: string; started: number; finished: number; stopsAt: string | null }[];
   candles: { name: string; lit: number; sold: number }[];
+  income: { currency: string; cents: number }[];
+  switchedOn: { signIn: boolean; payments: boolean };
   accounts: { all: number; new: number };
 }
 
@@ -58,29 +68,66 @@ function everyDay({ days, daily }: Summary) {
   });
 }
 
-function Path({ steps }: { steps: Summary["path"] }) {
-  const top = Math.max(1, steps[0]?.visitors ?? 1);
+/** Shares of everyone who came, as bars. */
+function Shares({ title, rows, of, note }: { title: string; rows: Named[]; of: number; note?: string }) {
   return (
     <div className="rounded-2xl border border-line bg-panel p-5">
-      <h3 className="text-sm font-semibold text-ink">From arriving to paying</h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <ol className="mt-3 grid gap-3">
-        {steps.map((s) => (
-          <li key={s.step} className="text-sm">
+        {rows.map((r) => (
+          <li key={r.name} className="text-sm">
             <div className="flex justify-between gap-4">
-              <span className="text-ink">{s.step}</span>
+              <span className="text-ink">{r.name}</span>
               <span className="shrink-0 tabular-nums text-muted">
-                {s.visitors} · {percent(s.visitors, steps[0].visitors)}
+                {r.visitors} · {percent(r.visitors, of)}
               </span>
             </div>
             <div className="mt-1.5 h-1.5 rounded-full bg-panel2">
-              <div className="h-full rounded-full bg-violet-600 dark:bg-violet-500" style={{ width: `${(s.visitors / top) * 100}%` }} />
+              <div className="h-full rounded-full bg-violet-600 dark:bg-violet-500" style={{ width: `${of ? Math.min(100, (r.visitors / of) * 100) : 0}%` }} />
             </div>
           </li>
         ))}
       </ol>
+      {note && <p className="mt-4 text-xs text-muted">{note}</p>}
     </div>
   );
 }
+
+/** With fewer people than this, one visitor moves a percentage too much to act on. */
+const ENOUGH = 30;
+const ENOUGH_DISHES = 10;
+
+/** The steps worth showing: the ones after a candle stand can't happen until sign-in and payments are on. */
+const stepsOf = ({ path, switchedOn }: Summary) =>
+  path.filter((_, i) => i < 4 || (switchedOn.signIn && (i < 6 || switchedOn.payments)));
+
+/** Where the game loses the most people, in words. */
+function lookFirst(data: Summary): string[] {
+  const steps = stepsOf(data);
+  const found: string[] = [];
+  const drops = steps
+    .slice(1)
+    .map((s, i) => ({ from: steps[i], to: s, lost: steps[i].visitors - s.visitors }))
+    .filter((d) => d.from.visitors >= ENOUGH && d.lost > 0)
+    .sort((a, b) => b.lost - a.lost);
+  if (drops[0]) {
+    const { from, to, lost } = drops[0];
+    const name = (step: string) => step.split(/[:(]/)[0].trim();
+    found.push(`Most people are lost between "${name(from.step)}" and "${name(to.step)}": ${lost} of ${from.visitors} (${percent(lost, from.visitors)}).`);
+  }
+  const dish = data.dishes
+    .filter((d) => d.started >= ENOUGH_DISHES && d.finished < d.started)
+    .sort((a, b) => a.finished / a.started - b.finished / b.started)[0];
+  if (dish) {
+    found.push(
+      `${dish.name} is the recipe people finish least: ${dish.finished} of ${dish.started}.${dish.stopsAt ? ` Most stop at "${dish.stopsAt}".` : ""}`,
+    );
+  }
+  return found;
+}
+
+const money = ({ currency, cents }: Summary["income"][number]) =>
+  new Intl.NumberFormat("en-GB", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
 
 function Table({ title, head, rows, empty }: { title: string; head: string[]; rows: (string | number)[][]; empty: string }) {
   return (
@@ -139,7 +186,7 @@ export default function VotiveStats() {
         {problem === "login" ? (
           <>
             Votive&apos;s numbers need your CMS account.{" "}
-            <a href="/edit?next=/dashboard" className="text-accent underline">Log in</a>
+            <a href="/edit?next=/dashboard/votive" className="text-accent underline">Log in</a>
           </>
         ) : problem ? (
           <>
@@ -153,13 +200,25 @@ export default function VotiveStats() {
     );
   }
 
-  const { d1, d7 } = data.retention;
+  const { d1, d7, d30 } = data.retention;
+  const steps = stepsOf(data);
+  const arrived = steps[0].visitors;
+  const played = data.path[2].visitors;
+  const paid = data.path[data.path.length - 1].visitors;
+  const hints = lookFirst(data);
+  const { before } = data;
+  /** What it was in the period before, to compare with. */
+  const was = (now: number | null, then: number | null | undefined, unit = "") => {
+    if (!before) return "no earlier period to compare yet";
+    if (now === null || then === null || then === undefined) return `none in the ${data.days} days before`;
+    return `${now > then ? "▲ up from" : now < then ? "▼ down from" : "same as"} ${then}${unit} in the ${data.days} days before`;
+  };
   const since = data.recordedSince && new Date(data.recordedSince).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   return (
     <div className="grid gap-4" aria-busy={loading}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          Different people, not visits. Your own visits and bots are left out ({data.leftOut.owner} and {data.leftOut.bots} in this period).{" "}
+          <span className="text-ink">{data.online} in town now</span> · {data.active.today} people today · {data.active.week} this week.{" "}
           {problem === "offline" && "Votive didn't answer just now, so these are the last numbers."}
         </p>
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Period">
@@ -186,26 +245,70 @@ export default function VotiveStats() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label="In town now" value={data.online} note="everyone connected, you included" />
-        <Tile label="Today" value={data.active.today} note="people, last 24 hours" />
-        <Tile label={`Last ${data.days} days`} value={data.visitors} note={`people; ${data.allTime.toLocaleString("en-GB")} since the start`} />
-        <Tile label="Average stay" value={data.avgMinutes === null ? "–" : `${data.avgMinutes} min`} note="visits over 5 seconds" />
-        <Tile label="Back the next day" value={percent(d1.returned, d1.cohort)} note={`${d1.returned} of ${d1.cohort}`} />
-        <Tile label="Back a week later" value={percent(d7.returned, d7.cohort)} note={`${d7.returned} of ${d7.cohort}, on day 7`} />
-        <Tile label="New accounts" value={data.accounts.new} note={`${data.accounts.all} in all`} />
-        <Tile label="Candles lit" value={data.candles.reduce((n, c) => n + c.lit, 0)} note={`${data.candles.reduce((n, c) => n + c.sold, 0)} paid for`} />
+        <Tile label="People" value={data.visitors} note={was(data.visitors, before?.visitors)} />
+        <Tile label="New people" value={data.newVisitors} note={was(data.newVisitors, before?.newVisitors)} />
+        <Tile
+          label="Average stay"
+          value={data.avgMinutes === null ? "–" : `${data.avgMinutes} min`}
+          note={was(data.avgMinutes, before?.avgMinutes, " min")}
+        />
+        <Tile label="Played" value={percent(played, arrived)} note="talked, cooked, ordered or lit a candle" />
+        <Tile label="Back the next day" value={percent(d1.returned, d1.cohort)} note={`${d1.returned} of ${d1.cohort}, ever`} />
+        <Tile
+          label="Back a week later"
+          value={percent(d7.returned, d7.cohort)}
+          note={`${d7.returned} of ${d7.cohort}, on day 7${d30.cohort ? `; day 30: ${percent(d30.returned, d30.cohort)}` : ""}`}
+        />
+        <Tile label="Most at once" value={data.peak} note="in town together, you included" />
+        {data.switchedOn.payments ? (
+          <Tile label="Income" value={data.income.map(money).join(" + ") || "0"} note={`${paid} paid (${percent(paid, arrived)} of people)`} />
+        ) : (
+          <Tile label="Income" value="Off" note="payments aren't switched on yet" />
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-line bg-panel p-5 text-sm">
+        <h3 className="font-semibold text-ink">Where to look first</h3>
+        {hints.length ? (
+          <ul className="mt-2 grid list-disc gap-1.5 pl-5 text-ink">
+            {hints.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-muted">Nothing stands out yet.</p>
+        )}
+        {arrived < ENOUGH && (
+          <p className="mt-2 text-muted">
+            Only {arrived} people so far. Until there are about {ENOUGH}, one visitor can move these percentages a lot.
+          </p>
+        )}
       </div>
 
       <DailyChart daily={everyDay(data)} title="People per day" first="people" second="new" />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Path steps={data.path} />
+        <Shares
+          title={data.switchedOn.payments ? "From arriving to paying" : "From arriving to a candle"}
+          rows={steps.map((s) => ({ name: s.step, visitors: s.visitors }))}
+          of={arrived}
+          note={[
+            data.loadSeconds !== null && `The town usually takes ${data.loadSeconds} seconds to load.`,
+            !data.switchedOn.payments && "Paying shows here once it is switched on.",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
+        <Shares title="What players do" rows={data.did} of={arrived} note="Things added to the game recently start low." />
+      </div>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Table
           title="Recipes"
           head={["Recipe", "Started", "Finished", "Most stop at"]}
           rows={data.dishes.map((d) => [d.name, d.started, `${d.finished} (${percent(d.finished, d.started)})`, d.stopsAt ?? "–"])}
           empty="Nobody has cooked anything yet."
         />
+        <Table title="Where people come from" head={["Source", ...HEAD]} rows={data.sources.map((c) => [c.name, ...counts(c)])} empty="No visitors yet." />
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Table
@@ -220,11 +323,10 @@ export default function VotiveStats() {
         A city is a guess from the address, often the nearest big one.{" "}
         <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">IP Geolocation by DB-IP</a>.
       </p>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Ranking title="Where people come from" rows={data.sources.map((s) => ({ name: s.name, visits: s.visitors }))} empty="No visitors yet." />
-        <Ranking title="Places they go in" rows={data.places.filter((p) => p.visitors).map((p) => ({ name: p.name, visits: p.visitors }))} empty="Nobody has gone inside yet." />
-      </div>
-      {since && <p className="text-xs text-muted">Recipes, places and the path to paying are recorded from {since}.</p>}
+      <p className="text-xs text-muted">
+        These are different people, not visits, told apart by browser. Your own visits ({data.leftOut.owner}) and bots ({data.leftOut.bots}) are left out.
+        {since && ` What players do is recorded from ${since}.`}
+      </p>
     </div>
   );
 }
