@@ -5,7 +5,7 @@ finance background and an MSc Computer Science (Distinction) from the University
 of Birmingham, now based in London. Built as a fast, responsive, dark-editorial single-page site with
 full case studies for each project.
 
-🔗 **Live:** [portfolio-v2-eta-liard.vercel.app](https://portfolio-v2-eta-liard.vercel.app)
+🔗 **Live:** [tonykang.vercel.app](https://tonykang.vercel.app)
 &nbsp;·&nbsp; 💻 **GitHub:** [@Ynot1996](https://github.com/Ynot1996)
 &nbsp;·&nbsp; 💼 **LinkedIn:** [tony-kang-uk](https://www.linkedin.com/in/tony-kang-uk)
 
