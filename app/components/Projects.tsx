@@ -26,7 +26,8 @@ const text = (p: Project) =>
 
 const PAGE_SIZE = 6; // at most six projects per page
 
-export default function Projects({ projects }: { projects: Project[] }) {
+/** `heading` is "h1" where the list is the whole page. */
+export default function Projects({ projects, heading: Heading = "h2" }: { projects: Project[]; heading?: "h1" | "h2" }) {
   const [active, setActive] = useState<Filter>("All");
   const [sort, setSort] = useState<Sort>("Recommended");
   const [page, setPage] = useState(0);
@@ -61,9 +62,9 @@ export default function Projects({ projects }: { projects: Project[] }) {
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
               02 — Selected work
             </span>
-            <h2 className="mt-2 font-serif text-3xl font-light tracking-tight sm:text-4xl">
+            <Heading className="mt-2 font-serif text-3xl font-light tracking-tight sm:text-4xl">
               Projects, by type
-            </h2>
+            </Heading>
           </div>
           <p className="max-w-md text-sm text-muted">
             Open any of them to see why I built it, how it works and what came of it.

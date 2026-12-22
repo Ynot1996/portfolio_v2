@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ArticleView from "../../components/ArticleView";
 import Footer from "../../components/Footer";
+import StructuredData from "../../components/StructuredData";
 import { getArticles, getArticlesOrNone } from "../../lib/articles";
 import { getContent } from "../../lib/content";
+import { articleData } from "../../lib/search";
 import { SHARE_IMAGE } from "../../lib/site";
 
 export const revalidate = 60;
@@ -39,6 +41,7 @@ export default async function ArticlePage({ params }: Props) {
   if (!article) notFound();
   return (
     <main>
+      <StructuredData data={articleData(article)} />
       <ArticleView article={article} projectTitle={projects.find((p) => p.slug === article.project)?.title} />
       <Footer />
     </main>
