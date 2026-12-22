@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiSearch, FiX } from "react-icons/fi";
 import type { Project } from "../data";
 import { categories, type Category } from "../lib/categories";
 import { newestFirst } from "../lib/order";
@@ -20,17 +20,26 @@ const sorts = {
 };
 type Sort = keyof typeof sorts;
 
+/** Everything about a project that a search looks through. */
+const text = (p: Project) =>
+  [p.title, p.oneLiner, p.role, p.period, p.metric, p.award, ...p.tags, ...p.categories, ...Object.values(p.story)].join(" ").toLowerCase();
+
 const PAGE_SIZE = 6; // at most six projects per page
 
 export default function Projects({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<Filter>("All");
   const [sort, setSort] = useState<Sort>("Recommended");
   const [page, setPage] = useState(0);
+  const [query, setQuery] = useState("");
 
+  // every word has to appear somewhere in the project
+  const found = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return words.length ? projects.filter((p) => words.every((w) => text(p).includes(w))) : projects;
+  }, [projects, query]);
   const filtered = useMemo(
-    () =>
-      sorts[sort](active === "All" ? projects : projects.filter((p) => p.categories.includes(active))),
-    [active, projects, sort]
+    () => sorts[sort](active === "All" ? found : found.filter((p) => p.categories.includes(active))),
+    [active, found, sort]
   );
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -50,26 +59,26 @@ export default function Projects({ projects }: { projects: Project[] }) {
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="max-w-2xl">
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-              02 — Selected cases
+              02 — Selected work
             </span>
             <h2 className="mt-2 font-serif text-3xl font-light tracking-tight sm:text-4xl">
               Projects, by type
             </h2>
           </div>
           <p className="max-w-md text-sm text-muted">
-            Every project opens into a full case study with the story, architecture and results behind it.
+            Open any of them to see why I built it, how it works and what came of it.
           </p>
         </header>
         <EditSlot action="add" type="projects" label="Add project" />
 
         {/* filter tabs and sorting */}
-        <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1">
+        <div className="mt-6 flex flex-col gap-4">
+          <div className="no-scrollbar order-2 flex min-w-0 gap-2 overflow-x-auto pb-1">
             {filters.map((f) => {
               const count =
                 f === "All"
-                  ? projects.length
-                  : projects.filter((p) => p.categories.includes(f)).length;
+                  ? found.length
+                  : found.filter((p) => p.categories.includes(f)).length;
               const isActive = active === f;
               return (
                 <button
@@ -91,22 +100,52 @@ export default function Projects({ projects }: { projects: Project[] }) {
               );
             })}
           </div>
-          <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
-            Sort by
-            <select
-              value={sort}
-              onChange={(e) => {
-                setSort(e.target.value as Sort);
-                setPage(0);
-              }}
-              className="rounded-full border border-line bg-panel px-3 py-2 text-sm font-medium text-ink outline-none transition-colors hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              {Object.keys(sorts).map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
+          <div className="order-1 flex flex-wrap items-center gap-3">
+            <label className="relative min-w-[13rem] flex-1 sm:max-w-sm">
+              <span className="sr-only">Search projects</span>
+              <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+              <input
+                type="text"
+                inputMode="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(0);
+                }}
+                placeholder="Search by name, tech or topic"
+                className="w-full rounded-full border border-line bg-panel py-2 pl-10 pr-9 text-sm text-ink outline-none transition-colors placeholder:text-muted hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setQuery("")}
+                  className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <FiX className="h-4 w-4" aria-hidden />
+                </button>
+              )}
+            </label>
+            <label className="flex shrink-0 items-center gap-2 text-sm text-muted sm:ml-auto">
+              Sort by
+              <select
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value as Sort);
+                  setPage(0);
+                }}
+                className="rounded-full border border-line bg-panel px-3 py-2 text-sm font-medium text-ink outline-none transition-colors hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {Object.keys(sorts).map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
+        <p className="sr-only" aria-live="polite">
+          {query && `${filtered.length} projects found`}
+        </p>
 
         {/* swipeable grid */}
         <div className="relative mt-6 overflow-hidden">
@@ -129,6 +168,21 @@ export default function Projects({ projects }: { projects: Project[] }) {
               {visible.map((p) => (
                 <ProjectCard key={p.id ?? p.slug} project={p} />
               ))}
+              {!visible.length && (
+                <p className="py-14 text-center text-muted sm:col-span-2 lg:col-span-3">
+                  Nothing matches{query ? ` “${query}”` : ""}{active === "All" ? "" : ` in ${active}`}.{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      selectFilter("All");
+                    }}
+                    className="font-medium text-accent underline-offset-4 hover:underline"
+                  >
+                    Show all projects
+                  </button>
+                </p>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>

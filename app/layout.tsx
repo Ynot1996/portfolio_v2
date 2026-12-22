@@ -4,6 +4,8 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import ThemeProvider from "./components/ThemeProvider";
 import Nav from "./components/Nav";
+import Seasonal from "./components/Seasonal";
+import SmoothLinks from "./components/SmoothLinks";
 import { EditLoader } from "./components/edit/bridge";
 import { VisitTracker } from "./components/visits";
 import { getArticlesOrNone } from "./lib/articles";
@@ -68,6 +70,8 @@ export default async function RootLayout({
         <ThemeProvider>
           <Nav name={profile.shortName} cv={profile.cv} writing={articles.length > 0} />
           {children}
+          <SmoothLinks />
+          <Seasonal />
           <EditLoader />
           {VISITS_URL && <VisitTracker endpoint={VISITS_URL} />}
         </ThemeProvider>

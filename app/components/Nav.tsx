@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiDownload, FiMenu, FiX } from "react-icons/fi";
+import { SeasonToggle } from "./Seasonal";
 import ThemeToggle from "./ThemeToggle";
 
 const baseLinks = [
@@ -75,11 +76,13 @@ export default function Nav({ name, cv, writing }: { name: string; cv: string; w
           >
             Contact
           </Link>
+          <SeasonToggle className="ml-2" />
           <ThemeToggle className="ml-2" />
         </div>
 
         {/* mobile controls */}
         <div className="flex items-center gap-2 sm:hidden">
+          <SeasonToggle />
           <ThemeToggle />
           <button
             type="button"

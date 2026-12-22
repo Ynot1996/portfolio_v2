@@ -1,14 +1,5 @@
 // Apart from data.ts so the browser can use it without downloading all the content.
 
-export type Category =
-  | "AI & Data"
-  | "Hackathon"
-  | "Full-stack & Side"
-  | "Team & Course";
+export const categories = ["AI & Data", "Full-stack", "Game", "Hackathon", "Team", "Course"] as const;
 
-export const categories: Category[] = [
-  "AI & Data",
-  "Hackathon",
-  "Full-stack & Side",
-  "Team & Course",
-];
+export type Category = (typeof categories)[number];

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
-import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiDownload } from "react-icons/fi";
+import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiArrowRight, FiDownload } from "react-icons/fi";
 import type { Stat, Profile } from "../data";
 import { editAttr } from "../lib/editRef";
 import { EditSlot } from "./edit/bridge";
@@ -34,15 +34,29 @@ function useCountUp(target: number, active: boolean, duration = 1100) {
 
 function StatChip({ stat, active }: { stat: Stat; active: boolean }) {
   const value = useCountUp(stat.value, active);
+  const outside = stat.href.startsWith("http");
   return (
-    <div className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 backdrop-blur-sm">
+    <Link
+      href={stat.href}
+      target={outside ? "_blank" : undefined}
+      rel={outside ? "noopener noreferrer" : undefined}
+      className="group relative rounded-2xl border border-white/15 bg-white/5 px-4 py-3 outline-none backdrop-blur-sm transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-white/45 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-accent"
+    >
+      {/* what is behind the number: with a mouse or the keyboard, not on touch */}
+      <span className="pointer-events-none absolute bottom-full left-0 z-10 mb-2.5 hidden w-60 translate-y-1 rounded-xl border border-white/15 bg-[#15151f]/95 px-3.5 py-3 text-left text-xs leading-relaxed text-white/85 opacity-0 shadow-lift transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:hover)]:block">
+        {stat.note}
+        <span className="mt-1.5 flex items-center gap-1 font-medium text-violet-300">
+          {stat.go} <FiArrowRight className="h-3 w-3" aria-hidden />
+        </span>
+        <span aria-hidden className="absolute -bottom-1.5 left-7 h-3 w-3 rotate-45 border-b border-r border-white/15 bg-[#15151f]" />
+      </span>
       <div className="font-mono text-2xl font-semibold tabular-nums text-white">
         {stat.prefix}
         {value}
         {stat.suffix}
       </div>
       <div className="mt-1 text-xs text-white/60">{stat.label}</div>
-    </div>
+    </Link>
   );
 }
 
@@ -81,9 +95,9 @@ export default function Hero({ profile, stats, visits }: { profile: Profile; sta
   const onScreen = useInView(ref); // only refresh the visit total while it can be seen
 
   return (
-    <section id="top" className="snap-section relative overflow-hidden">
+    <section id="top" className="snap-section relative">
       {/* photo background — treated as a dark band in both themes */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         <Image
           src="/images/hero-london-dusk.jpg"
           alt="London skyline at dusk"

@@ -20,7 +20,9 @@ import {
   SiScikitlearn,
   SiLangchain,
   SiPytest,
+  SiHtml5,
 } from "react-icons/si";
+import { GrOracle } from "react-icons/gr";
 import { FaAws } from "react-icons/fa";
 import { VscAzure } from "react-icons/vsc";
 import {
@@ -71,6 +73,12 @@ export interface Stat {
   value: number;
   suffix?: string;
   prefix?: string;
+  /** Where the number leads: a place on the site, or an address. */
+  href: string;
+  /** What is behind the number, shown on hover. */
+  note: string;
+  /** The words that go with the arrow under the note. */
+  go: string;
 }
 
 // `stats` is defined after the `projects` array so the project count can be
@@ -105,6 +113,7 @@ export const techGroups: TechGroup[] = [
       { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
       { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
       { name: "SQL", icon: TbDatabase, color: ACCENT },
+      { name: "HTML / CSS", icon: SiHtml5, color: "#E34F26" },
       { name: "VBA", icon: TbCode, color: ACCENT },
     ],
   },
@@ -127,6 +136,7 @@ export const techGroups: TechGroup[] = [
       { name: "GCP Cloud Run", icon: SiGooglecloud, color: "#4285F4" },
       { name: "AWS EC2", icon: FaAws, color: "#FF9900" },
       { name: "Azure", icon: VscAzure, color: "#0078D4" },
+      { name: "Oracle Cloud", icon: GrOracle, color: "#F80000" },
       { name: "GitHub Actions", icon: SiGithubactions, color: "#2088FF" },
       { name: "Git", icon: SiGit, color: "#F05032" },
     ],
@@ -157,9 +167,23 @@ export interface ArchLayer {
   title: string;
   nodes: ArchNode[];
 }
+/** One thing followed through the system, a step at a time. */
+export interface ArchFlow {
+  title: string;
+  /** `box` is the label of the box this step happens in. */
+  steps: { box: string; text: string }[];
+}
+export interface ArchDecision {
+  choice: string;
+  why: string;
+  /** What it costs: every choice gives something up. */
+  cost: string;
+}
 export interface Architecture {
   summary?: string;
   layers: ArchLayer[];
+  flow?: ArchFlow;
+  decisions?: ArchDecision[];
 }
 export interface ResultFigure {
   src: string;
@@ -178,7 +202,7 @@ export interface Project {
   period: string;
   /** Order on the site: 1 comes first; projects without one go last. */
   rank?: number;
-  /** Most recent month as YYYYMM — used when visitors sort by date. */
+  /** The month work began, as YYYYMM — used when visitors sort by date. */
   dateValue: number;
   /** Highlighted as a recommended pick (shows a star on the card). */
   featured?: boolean;
@@ -195,7 +219,7 @@ export interface Project {
   /** Optional object-position for the detail-page hero background. */
   heroPosition?: string;
   repo?: string;
-  /** Shown instead of the repo button when the code isn't public. */
+  /** The text on the repo button ("View source" by default), or a note when there is no public repo. */
   repoNote?: string;
   /** A repo to track in the private owner dashboard only (e.g. a private repo).
    *  Never surfaced publicly — used solely for owner-only metrics. */
@@ -221,26 +245,26 @@ const allProjects: Project[] = [
   {
     slug: "multi-agent-code-repair",
     title: "When Does Root-Cause Analysis Pay Off?",
-    categories: ["AI & Data", "Team & Course"],
+    categories: ["AI & Data", "Course"],
     period: "Jun – Sep 2026",
-    dateValue: 202609,
+    dateValue: 202606,
     featured: true,
     role: "MSc Dissertation · University of Birmingham",
-    oneLiner:
-      "A controlled study of feedback strategies in multi-agent LLM code repair — does diagnosing a bug before fixing it beat simply trying again? 6,810 task-runs say: not yet.",
+    oneLiner: "A controlled study of feedback strategies in multi-agent LLM code repair.",
     tags: ["Python", "LangGraph", "LLM evaluation", "Statistics", "pytest"],
     metric: "Feedback ~2× repair rate · 6,810 runs",
     image: "/images/projects/rca/repair-rate.png",
-    repoNote: "Private repository",
+    repo: "https://github.com/Ynot1996/wxk535",
+    repoNote: "Dissertation and code",
     story: {
       background:
-        "Multi-agent code-repair systems increasingly diagnose a root cause before repairing a program, on the assumption that finding the cause produces a better fix. Few studies compare that with simply spending the same call budget on more independent attempts. My MSc dissertation measured it.",
+        "AI coding agents often diagnose a bug before fixing it. Few studies ask whether that beats simply trying again.",
       challenge:
-        "Isolate the feedback step in an otherwise fixed generate–execute–repair loop and price each piece of diagnostic machinery fairly — same pipeline, same model, same call budget, and no hidden-test content ever reaching a prompt.",
+        "Change only the feedback step and keep everything else equal: same model, same pipeline, same number of calls.",
       approach:
-        "I designed a five-rung ladder — best-of-k resampling, raw execution feedback, free-form self-diagnosis, a fixed root-cause schema and an isolated Analyzer agent — built as LangGraph state machines over shared nodes, with offline tests asserting that no hidden-suite output or Coder history leaks where it shouldn't. Runs crossed HumanEval+ and LiveCodeBench with Llama 3.3 70B and 3.1 8B, three repetitions per cell: 6,810 task-runs. I spotted 27 of 63 LiveCodeBench tasks returning the same terminal error in every cell and traced 16 of them to the benchmark scorer itself; I quarantined 945 runs, rebuilt the scorer and validated it with an oracle probe and a deliberately corrupted control. Implementation was AI-assisted to my specifications: I recorded seven episodes where assistant output had to be corrected or rejected, and had every reported statistic re-derived from the raw runs before submission.",
+        "- Compared five strategies, from plain retries to a separate analyst agent.\n- 6,810 runs in LangGraph, on two benchmarks and two Llama models.\n- Found a fault in one benchmark's scorer, rebuilt it and validated the fix.",
       outcome:
-        "Execution feedback nearly doubled the repair rate (0.264 → 0.514) and gave the 70B model +4.1 pp solve rate over call-matched resampling. Nothing above it — free-form reflection, a root-cause schema or an isolated Analyzer — added a reliable gain, and resampling was the cheapest per problem solved in every cell, by 1.8–4.2×. The practical rule: before adding a diagnosis step, check that the feedback can name the failure and that the diagnosis beats the class prior.",
+        "Showing the model its error nearly doubled the repair rate, from 26% to 51%. Adding a diagnosis on top gave no reliable gain, and plain retries were the cheapest.",
     },
     howItWorks: [
       {
@@ -290,13 +314,12 @@ const allProjects: Project[] = [
   {
     slug: "regulens",
     title: "ReguLens",
-    categories: ["AI & Data", "Hackathon", "Team & Course"],
+    categories: ["AI & Data", "Hackathon", "Team"],
     period: "Jun 2026",
     dateValue: 202606,
     featured: true,
     role: "Team · UKFIN+ Hackathon",
-    oneLiner:
-      "A compliance early-warning platform that helps regulators like the FCA analyse consumer complaints and flag emerging harm early.",
+    oneLiner: "An early-warning dashboard that finds patterns of harm in 130,000+ consumer finance complaints.",
     tags: ["Python", "FastAPI", "React", "NLP", "LLM"],
     metric: "130,000+ complaints · recognised by the judges",
     image: "/images/projects/regulens-cover.jpg",
@@ -304,13 +327,13 @@ const allProjects: Project[] = [
     live: "https://ukfin-london.vercel.app",
     story: {
       background:
-        "Regulators like the FCA receive huge volumes of consumer complaints, but spotting systemic harm across them is slow and largely manual.",
+        "Regulators receive huge numbers of complaints. Spotting a pattern across them by hand is slow.",
       challenge:
-        "Read the entire complaints corpus, group recurring problems, and decide what a supervision team should act on first.",
+        "Read the whole set, group the recurring problems, and say what to act on first.",
       approach:
-        "ReguLens runs an LLM-driven pipeline over 130,000+ complaint records to cluster recurring harm, then ranks each cluster by severity and volume. A FastAPI service exposes live metrics and an escalation queue to a React dashboard, so supervisors see the highest-priority issues first.",
+        "- An LLM classifies the complaints, and clustering (TF-IDF, KMeans) groups them into patterns.\n- Each pattern is scored on frequency, severity and growth.\n- A FastAPI service feeds a React dashboard with a ranked queue.",
       outcome:
-        "A supervision tool that turns a raw complaints firehose into a ranked, actionable early-warning list.",
+        "Recognised by the judges at the UKFIN+ hackathon. 130,217 complaints became 41 patterns to review.",
     },
     architecture: {
       summary:
@@ -331,6 +354,28 @@ const allProjects: Project[] = [
           nodes: [{ label: "Complaints Store" }, { label: "Clusters / Scores" }],
         },
       ],
+      flow: {
+        title: "Follow one complaint",
+        steps: [
+          { box: "Ingestion", text: "It arrives with 130,000 others." },
+          { box: "NLP / LLM Clustering", text: "It's classified, then grouped with complaints like it." },
+          { box: "Severity Ranking", text: "The group is scored: how many, how serious, how fast it's growing." },
+          { box: "FastAPI", text: "High scores go to the front of the queue." },
+          { box: "React Dashboard", text: "A supervisor sees the pattern first, and can open the cases behind it." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Clustering, not a trained classifier",
+          why: "There was no labelled data saying which complaints matter.",
+          cost: "The groups still need a person to judge them.",
+        },
+        {
+          choice: "An open scoring formula",
+          why: "A regulator has to be able to explain why something came first.",
+          cost: "Someone has to choose the weights.",
+        },
+      ],
     },
   },
   {
@@ -340,21 +385,20 @@ const allProjects: Project[] = [
     period: "Jan 2026",
     dateValue: 202601,
     role: "Personal project",
-    oneLiner:
-      "A machine-learning model that forecasts UK house prices from 913,320 HM Land Registry records.",
+    oneLiner: "Predicts UK house prices from 913,320 HM Land Registry records.",
     tags: ["Python", "scikit-learn", "Pandas", "Random Forest"],
     metric: "913,320 records · R² 0.46",
     image: "/images/projects/house-price-bournville.jpg",
     repo: "https://github.com/Ynot1996/Birmingham-House-Price-Predictor",
     story: {
       background:
-        "UK house prices are noisy and intensely location-driven. I wanted to see how far a classic model could go on real HM Land Registry data for 2024, forecasting 2025 valuations.",
+        "House prices are noisy and depend heavily on location. I wanted to see how far a classic model could go.",
       challenge:
-        "The first model had a negative R² — literally worse than predicting the average. The signal was being drowned by noisy features and temporal leakage.",
+        "The first model was worse than guessing the average price.",
       approach:
-        "I engineered an 'Area_Type_Avg' feature (average price by postcode area and property type via target encoding), removed the 'Month' variable to eliminate temporal bias, and tuned a Random Forest (e.g. max_depth=10) with Pandas and scikit-learn for feature selection.",
+        "- Added the average price for each postcode area and property type.\n- Removed the month, which was biasing the model.\n- Tuned a Random Forest to limit overfitting.",
       outcome:
-        "R² climbed from negative to 0.4624 with overfitting under control — a clean demonstration that thoughtful feature engineering beats raw model complexity.",
+        "R² went from below zero to 0.46. Better features helped more than a bigger model.",
     },
     architecture: {
       summary:
@@ -378,19 +422,35 @@ const allProjects: Project[] = [
         },
         { title: "Evaluation", nodes: [{ label: "R² = 0.4624" }, { label: "Validation" }] },
       ],
+      flow: {
+        title: "Follow one sale",
+        steps: [
+          { box: "HM Land Registry", text: "A house sale is recorded." },
+          { box: "Cleaning", text: "Broken and extreme records are removed." },
+          { box: "Target Encoding", text: "It gets the average price for its area and type." },
+          { box: "Random Forest", text: "The model learns from it." },
+          { box: "R² = 0.4624", text: "Predictions are compared with real prices." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Better features before a bigger model",
+          why: "That is where most of the error came from.",
+          cost: "The area average is only as good as the sales in it.",
+        },
+      ],
     },
   },
   /* ----------------------------- Hackathon ----------------------------- */
   {
     slug: "eduinvest",
     title: "EduInvest",
-    categories: ["Hackathon", "Team & Course"],
+    categories: ["Hackathon", "Team"],
     period: "Mar 2026",
     dateValue: 202603,
     role: "Team · FrontierTechX Hackathon",
     award: "🏆 1st Prize · FrontierTechX",
-    oneLiner:
-      "A decentralised Income Share Agreement platform on Solana with trustless escrow and immutable repayment terms.",
+    oneLiner: "Income share agreements for students, held in smart contracts on Solana.",
     tags: ["Solana", "Smart Contracts", "Web3", "React", "FinTech"],
     metric: "🏆 1st Prize",
     image: "/images/projects/eduinvest.jpeg",
@@ -398,13 +458,13 @@ const allProjects: Project[] = [
     repo: "https://github.com/Ynot1996/hackathon_project_ISA",
     story: {
       background:
-        "Income Share Agreements let students fund their education by pledging a share of future income — but trust and transparency are hard to guarantee. Our team asked what a blockchain could add.",
+        "Students can fund their studies by promising a share of future income, but both sides have to trust the terms.",
       challenge:
-        "Within a hackathon timebox, design and ship a system where repayment terms can't be quietly changed and escrow is genuinely trustless.",
+        "Within a hackathon, build a system where nobody can quietly change the terms or touch the money in escrow.",
       approach:
-        "We architected a decentralised ISA platform on the Solana blockchain. Smart contracts automate fund escrow and lock repayment terms immutably, giving global investors transparency end-to-end.",
+        "- Smart contracts on Solana hold the money and release it by rule.\n- Repayment terms are locked once both sides agree.\n- A React app connects students and investors.",
       outcome:
-        "Won 1st Prize at FrontierTechX — recognised for the clarity of the architecture and a real fintech use case.",
+        "Won 1st prize at FrontierTechX.",
     },
     architecture: {
       summary:
@@ -421,17 +481,33 @@ const allProjects: Project[] = [
         { title: "State", nodes: [{ label: "Solana Ledger", sub: "on-chain accounts" }] },
         { title: "Off-chain", nodes: [{ label: "Indexer / UI Data" }] },
       ],
+      flow: {
+        title: "Follow one agreement",
+        steps: [
+          { box: "React dApp", text: "A student and an investor agree on terms." },
+          { box: "Wallet", text: "Both sign with their own wallet." },
+          { box: "Repayment Terms", text: "The terms are locked on the blockchain." },
+          { box: "Escrow Contract", text: "The money is held, and released only by the rules." },
+          { box: "Solana Ledger", text: "Anyone can check every step." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Terms live on the blockchain",
+          why: "Neither side can change them later.",
+          cost: "A mistake can't be quietly corrected either.",
+        },
+      ],
     },
   },
   {
     slug: "logistics-brochure-extractor",
     title: "Logistics Brochure Extractor",
-    categories: ["AI & Data", "Full-stack & Side"],
+    categories: ["AI & Data", "Full-stack"],
     period: "Nov – Dec 2026",
-    dateValue: 202612,
+    dateValue: 202611,
     role: "Solo build",
-    oneLiner:
-      "Turns agents' sales brochures for European logistics warehouses into a validated investment database — Claude extracts, deterministic Python decides what can be trusted.",
+    oneLiner: "Turns warehouse sales brochures (PDF) into checked, structured data (CSV).",
     tags: ["Python", "Claude API", "Pydantic", "pdfplumber", "SQLite", "Streamlit"],
     metric: "Error-injection test: 34/34 corrupted fields caught",
     image: "/images/projects/logistics-pdf-to-csv.jpg",
@@ -439,13 +515,13 @@ const allProjects: Project[] = [
     live: "https://logistics-brochure-extractor-n9em5e6c9es3aoffmes2gx.streamlit.app",
     story: {
       background:
-        "Real-estate investment teams receive warehouse sales brochures as PDFs in every layout, language, unit and currency. Turning them into comparable numbers — area, passing rent, vacancy, asking price, net initial yield — is slow, manual work.",
+        "Property investors get warehouse brochures as PDFs, each with its own layout, language and units.",
       challenge:
-        "An LLM can read any layout, but an extracted figure is only useful to an investment team if it can be trusted. The system has to catch invented quotes, mis-typed numbers, wrong units and figures that don't reconcile — and prove it catches them.",
+        "An LLM can read any of them, but an investor needs to know which numbers to trust.",
       approach:
-        "pdfplumber parses the text (scanned PDFs go to Claude as a document block); Claude returns a typed Pydantic object with each value as stated plus a verbatim evidence quote. Everything after that is deterministic Python: source grounding checks every number and name actually appears in the PDF, business rules convert sqm ↔ sq ft, annualise monthly rents, reconcile tenancy schedules against headline totals and recalculate the net initial yield from rent and price. Records land in SQLite and an analyst approves them in a Streamlit review worksheet with a full edit audit trail.",
+        "- Claude reads the PDF, and returns each value with the words it came from.\n- Plain Python checks that every value really is in the PDF.\n- Rules convert units and recalculate the yield from rent and price.\n- An analyst approves each record before it's exported.",
       outcome:
-        "Correctness is measured, not assumed: an error-injection test corrupts known-good extractions in 17 realistic ways and all 34 are caught, a hand-labelled golden set scores accuracy field by field, and 37 tests run in CI on every push. The public demo runs without an API key in rule-based mode.",
+        "In a test with deliberate errors, all 34 wrong fields were caught. 37 tests run on every push.",
     },
     architecture: {
       summary:
@@ -470,18 +546,40 @@ const allProjects: Project[] = [
         { title: "Store", nodes: [{ label: "SQLite", sub: "upsert · edit audit trail" }] },
         { title: "Review", nodes: [{ label: "Streamlit worksheet", sub: "approve · CSV export" }] },
       ],
+      flow: {
+        title: "Follow one rent figure",
+        steps: [
+          { box: "PDF brochures", text: "The brochure says “£2,277,870 per annum”." },
+          { box: "pdfplumber", text: "The text is read page by page." },
+          { box: "Claude", text: "The LLM picks out the rent, and quotes the words it used." },
+          { box: "Source grounding", text: "Code confirms the quote is really in the PDF." },
+          { box: "Business rules", text: "The yield is recalculated from rent and price, and has to match." },
+          { box: "Streamlit worksheet", text: "An analyst approves it, and it's exported as CSV." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "The LLM extracts, code verifies",
+          why: "The same input always gets the same check.",
+          cost: "An unusual but correct value has to be approved by hand.",
+        },
+        {
+          choice: "The demo runs without an API key",
+          why: "Anyone can try it for free.",
+          cost: "The rule-based mode understands fewer layouts.",
+        },
+      ],
     },
   },
   {
     slug: "life200",
     title: "Life200",
-    categories: ["AI & Data", "Full-stack & Side"],
+    categories: ["AI & Data", "Full-stack"],
     period: "Oct 2026 – now",
     dateValue: 202610,
     featured: true,
     role: "Solo build · live",
-    oneLiner:
-      "A job search and application assistant for international applicants: junior and intern roles in the UK, Singapore, Japan and Taiwan, from tech to finance and healthcare, filtered by each market's visa and eligibility rules, with AI-drafted CVs, cover letters and interview answers.",
+    oneLiner: "A job search app for international applicants: junior roles in four countries, filtered by visa rules.",
     tags: ["Python", "Streamlit", "PostgreSQL", "SQLAlchemy", "scikit-learn", "Gemini API"],
     metric: "2,700+ junior jobs · 4 markets · fact-checked AI drafts",
     image: "/images/projects/life200-cover.jpg",
@@ -489,13 +587,13 @@ const allProjects: Project[] = [
     live: "https://life200.streamlit.app",
     story: {
       background:
-        "Applying for a first job abroad means checking every advert for visa and eligibility rules, rewriting the same CV for each role, and losing track of where each application stands.",
+        "Applying abroad means checking every advert for visa rules, rewriting the same CV, and losing track of where each application stands.",
       challenge:
-        "Each market has its own barrier: a sponsor licence in the UK, a minimum salary for Singapore's Employment Pass, language requirements in Japan, university requirements in Taiwan. And an LLM that helps with the writing can also invent experience the applicant doesn't have.",
+        "Every country has different rules, and an LLM that helps you write can invent experience you don't have.",
       approach:
-        "Jobs come from Adzuna, Japan Dev, Jooble and the public careers boards (Greenhouse, Lever and Ashby) of about 130 employers. An employer's own posting links to its application page, replaces the job board's copy, and is hidden once the employer takes it down. Transparent rules sort every job into one of 12 types, from software to finance and healthcare, tag it for its market and keep the reason, and UK employers are matched by name to the Home Office sponsor register. Anyone can search: a short welcome flow asks for country, visa, field and level, and the list has filters, multi-level sorting and marks for new, seen and applied jobs. Signing in with Google adds CV import with a review step and undo, jobs ranked against your profile with TF-IDF, a drafted CV and cover letter for each job with Word export, an application tracker with a Schedule page that puts application days and interview rounds on one calendar (click a day to see and edit it), and interview prep organised by round, with versions of each answer. The LLM is told to use only facts from the profile, and a deterministic check then flags any number, email or link that isn't in the source material. You review every draft and submit every application yourself.",
+        "- Collects junior jobs daily from three job APIs and about 130 employers' own careers boards.\n- Tags each job by visa rules, and matches UK employers to the 143,000-entry sponsor register.\n- Ranks jobs against your profile, and drafts a CV and cover letter for each.\n- Flags any number, email or link in a draft that isn't in your profile.",
       outcome:
-        "A working multi-user app, with over 2,700 junior jobs listed and 143,000 sponsor-register entries in its database as of December 2026. It's live at life200.streamlit.app: anyone can search, signing in with Google adds the profile, tracker, schedule and interview prep, and AI writing is invite-only on the demo. A GitHub Actions job refreshes the job data every day. Every pull request goes through more than 250 tests in pytest, strict mypy and Ruff in GitHub Actions.",
+        "Live, with over 2,700 junior jobs listed. Anyone can search, and more than 250 tests run on every pull request.",
     },
     architecture: {
       summary:
@@ -528,6 +626,29 @@ const allProjects: Project[] = [
         { title: "Check", nodes: [{ label: "Fact check", sub: "flags unsupported numbers, emails, links" }] },
         { title: "App", nodes: [{ label: "Streamlit", sub: "Community Cloud · Google sign-in" }] },
       ],
+      flow: {
+        title: "Follow one job advert",
+        steps: [
+          { box: "Job sources", text: "A daily job reads the job APIs and employers' careers boards." },
+          { box: "Tagging + market rules", text: "Rules tag the advert by type, level, language and visa, and keep the reason." },
+          { box: "Employer matching", text: "The employer's name is checked against the UK sponsor register." },
+          { box: "PostgreSQL · Neon", text: "The job is stored, and anyone searching can find it." },
+          { box: "CV + cover letter", text: "Signed in, you get a CV and cover letter drafted for it." },
+          { box: "Fact check", text: "Anything your profile doesn't back up is flagged before you send it." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Rules decide visa eligibility, not an LLM",
+          why: "Every tag can show its reason, and the same advert always gets the same answer.",
+          cost: "New wording in adverts needs a new rule.",
+        },
+        {
+          choice: "The fact check is plain code",
+          why: "A model shouldn't be the one checking its own writing.",
+          cost: "It catches numbers, emails and links, not a wrong claim in words.",
+        },
+      ],
     },
   },
 
@@ -535,13 +656,12 @@ const allProjects: Project[] = [
   {
     slug: "votive",
     title: "Votive",
-    categories: ["Full-stack & Side"],
+    categories: ["Game", "Full-stack"],
     period: "Oct 2026 – now",
     dateValue: 202610,
     featured: true,
     role: "Solo build · live",
-    oneLiner:
-      "A cozy online town you explore with other people, in the browser or on a phone: a café street where you learn real recipes at the counters, and a chapel where you can light a candle that burns down in real time.",
+    oneLiner: "A cozy multiplayer 3D town in the browser: learn café recipes, light a candle, meet others.",
     tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
     metric: "Live multiplayer · Stripe Checkout · deploys on every push",
     image: "/images/projects/votive-winter.jpg",
@@ -549,13 +669,13 @@ const allProjects: Project[] = [
     live: "https://132-145-41-124.sslip.io",
     story: {
       background:
-        "Votive started as a single cathedral built to the real scale of Notre-Dame de Paris, where you could queue at the door and light a candle. It has grown into Votive Town: a high street of cafés with a Christmas plaza and a small chapel at the top, explored together with whoever else is online.",
+        "It started as one cathedral where you queue at the door and light a candle. It grew into a small town you explore with other people.",
       challenge:
-        "A shared place has to feel shared. Other people need to move around you, a full chapel needs a fair queue, a candle has to keep burning after you leave, and a payment can never be trusted to the browser. All of it also has to work on a phone.",
+        "A shared place needs fair queues, live movement and payments a browser can't fake, and it has to work on a phone.",
       approach:
-        "A Node/TypeScript server owns each place's capacity, a first-come-first-served queue and everyone's position over WebSockets; walk back out and your place passes to the next person in line. At each café counter a recipe is five real decisions, such as how hot to steam milk or how to proof croissants, with a short tip after every answer and a cooking level that grows. Sign-in checks Google and Apple ID tokens and keeps sessions in hashed, HttpOnly cookies. Paid candles go through embedded Stripe Checkout: prices come from the server, fulfilment is safe to repeat, and a webhook covers a browser that closes mid-payment. Five churches, Notre-Dame at real scale among them, are a tap away, each with its own lighting and sound synthesised in the browser, and phones get an on-screen joystick.",
+        "- A Node server owns each place's capacity, queue and everyone's position, over WebSockets.\n- Each café teaches a real recipe in five decisions, with a tip after every answer.\n- Stripe prices come from the server, and a webhook finishes a payment if the browser closes.\n- Candles burn down in real time, for 4, 15 or 72 hours.",
       outcome:
-        "Live on an Oracle Cloud server behind Caddy. GitHub Actions typechecks, builds and deploys every push to main, and a failed build deploys nothing. Six places to visit, six recipes across four cafés, and three candles that burn for 4, 15 and 72 hours. Next: going inside the cafés, saving cooking progress to the account, and moderating candle intentions.",
+        "Live on Oracle Cloud: six places, and six recipes across four cafés. Every push is type-checked, built and deployed.",
     },
     architecture: {
       summary:
@@ -603,18 +723,39 @@ const allProjects: Project[] = [
           ],
         },
       ],
+      flow: {
+        title: "Follow one visitor into the chapel",
+        steps: [
+          { box: "React Three Fiber", text: "You walk up to the chapel door in the browser." },
+          { box: "WebSocket", text: "Your position goes to the server, and to everyone near you." },
+          { box: "Rooms", text: "If it's full you join a queue. When a place frees up, it's held for you for 90 seconds." },
+          { box: "Payments", text: "You choose a candle. The server sets the price and Stripe takes the card." },
+          { box: "SQLite", text: "The candle is saved, so it keeps burning after you leave." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "The server decides, the browser asks",
+          why: "A changed browser can't skip the queue or set its own price.",
+          cost: "Everything depends on one server being up.",
+        },
+        {
+          choice: "One server and one SQLite file",
+          why: "Simple and cheap to run, and enough for one town.",
+          cost: "Spreading it over several machines would need a different database.",
+        },
+      ],
     },
   },
   {
     slug: "mypocket",
     title: "MyPocket",
-    categories: ["Full-stack & Side"],
+    categories: ["Full-stack"],
     period: "Mar – Sep 2025",
-    dateValue: 202509,
+    dateValue: 202503,
     role: "Solo build · 900-hour programme",
-    oneLiner:
-      "A complete personal-finance system — transactions, budgets and savings goals — with one .NET API serving both web and mobile (MAUI).",
-    tags: ["C#", ".NET MAUI", "ASP.NET Core", "Docker", "GCP"],
+    oneLiner: "A personal finance system: one .NET API behind both a web app and a mobile app.",
+    tags: ["C#", ".NET MAUI", "ASP.NET Core", "EF Core", "Azure"],
     metric: "Solo build · web + mobile from one API",
     image: "/images/projects/mypocket-home.jpg",
     heroPosition: "center 22%",
@@ -622,17 +763,16 @@ const allProjects: Project[] = [
     live: "https://mypocket-web-app.azurewebsites.net",
     story: {
       background:
-        "Built as the capstone of an intensive 900-hour full-stack bootcamp run by Taiwan's Ministry of Labor, I wanted a real product rather than a toy CRUD app.",
+        "The capstone of a 900-hour full-stack programme run by Taiwan's Ministry of Labor.",
       challenge:
-        "Serve web and mobile from a single backend, keep accounting data clean, and secure multi-tier access — all production-deployable.",
+        "Serve web and mobile from one backend, keep the accounts consistent, and control who can do what.",
       approach:
-        "Working single-handedly from the data model and UML design onwards, I built an ASP.NET Core REST API consumed by both a web client and a .NET MAUI mobile app, covering transactions, budgets and savings goals. Access is role-based across Standard, Subscription and Admin tiers with BCrypt-hashed credentials, plus an admin panel for user and subscription management.",
+        "- One ASP.NET Core API behind a web app and a .NET MAUI mobile app.\n- Transactions, budgets and savings goals share one data model.\n- Three access levels, BCrypt-hashed passwords and an admin panel.",
       outcome:
-        "Containerised with Docker and deployed via GCP Cloud Run with Google Cloud SQL and GitHub Actions — a fully automated deployment lifecycle.",
+        "Built single-handedly, and live on Azure. GitHub Actions tests every pull request and deploys the main branch.",
     },
     architecture: {
-      summary:
-        "One ASP.NET Core API serves a web and a MAUI client; a CI/CD pipeline ships containers to GCP.",
+      summary: "One ASP.NET Core API serves a web and a mobile client. GitHub Actions tests it and deploys to Azure.",
       layers: [
         {
           title: "Clients",
@@ -641,7 +781,12 @@ const allProjects: Project[] = [
             { label: "Mobile App", sub: ".NET MAUI" },
           ],
         },
-        { title: "API", nodes: [{ label: "ASP.NET Core", sub: "RESTful · RBAC" }] },
+        {
+          title: "API",
+          nodes: [
+            { label: "ASP.NET Core", sub: "RESTful · RBAC" },
+          ],
+        },
         {
           title: "Services",
           nodes: [
@@ -650,20 +795,47 @@ const allProjects: Project[] = [
             { label: "Admin Panel", sub: "users · subscriptions" },
           ],
         },
-        { title: "Data", nodes: [{ label: "Google Cloud SQL" }] },
-        { title: "DevOps", nodes: [{ label: "Docker" }, { label: "GitHub Actions" }, { label: "GCP Cloud Run" }] },
+        {
+          title: "Data",
+          nodes: [
+            { label: "Azure SQL", sub: "Entity Framework Core" },
+          ],
+        },
+        {
+          title: "DevOps",
+          nodes: [
+            { label: "GitHub Actions", sub: "test · publish" },
+            { label: "Azure App Service" },
+          ],
+        },
+      ],
+      flow: {
+        title: "Follow one expense",
+        steps: [
+          { box: "Mobile App", text: "You add it on your phone." },
+          { box: "ASP.NET Core", text: "The API checks who you are and what your plan allows." },
+          { box: "Accounting", text: "It's recorded, and counted against your budget." },
+          { box: "Azure SQL", text: "It's saved." },
+          { box: "Web App", text: "It's there when you open the website." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "One API for both apps",
+          why: "The rules are written once, so web and mobile always agree.",
+          cost: "A change to the API has to suit both.",
+        },
       ],
     },
   },
   {
     slug: "museum",
     title: "A Building to Walk Through",
-    categories: ["Full-stack & Side"],
-    period: "Dec 2026",
-    dateValue: 202612,
+    categories: ["Full-stack"],
+    period: "Nov 2026 – now",
+    dateValue: 202611,
     role: "Solo build · 3D web",
-    oneLiner:
-      "My portfolio as a 3D museum in the Cotswolds: scroll to fly in over a lake and walk past each project, hung as a painting made in code, or leave the tour and explore on foot.",
+    oneLiner: "My projects as a 3D museum in the browser: take the tour, or walk around freely.",
     tags: ["TypeScript", "React", "Three.js", "React Three Fiber", "WebGL", "GLSL"],
     metric: "7 works · guided tour or free walking · no downloaded 3D models",
     image: "/images/projects/museum-pool.jpg",
@@ -671,13 +843,13 @@ const allProjects: Project[] = [
     live: "https://tony-kang-museum.vercel.app",
     story: {
       background:
-        "A portfolio is usually a list. I wanted visitors to walk past the work instead: arrive over the fields, step through glass doors, and meet each project the way you would in a gallery. The museum stands in the Cotswolds, between Birmingham, where I studied, and London, where I live now.",
+        "A portfolio is usually a list. I wanted people to walk past the work, the way you would in a gallery.",
       challenge:
-        "Make it feel calm and real rather than like a game demo, let people move through it without feeling motion sick, and keep it smooth on an ordinary laptop and on a phone, all without downloading a single 3D model or image texture.",
+        "Make it calm and real without making anyone dizzy, and keep it smooth on a laptop and a phone.",
       approach:
-        "About 5,000 lines of TypeScript generate the building, landscape, trees, visitors, materials and paintings as the page loads. Each painting takes its subject from its project: Life200 is a hand-ruled calendar of two hundred days, Votive a winter street at night. Early versions made people dizzy, so the tour now keeps camera position and heading as separate curves that never overshoot. Between paintings the visitor only sidesteps, and walking and turning speed are both capped. To keep it light, the building is merged into one mesh per material, plants and animals are instanced, shadows are drawn once, and effects step down when the frame rate drops. The pool outside really reflects the museum: the scene is drawn a second time from below the water, limited to the buildings, sky and nearest trees. In free walking, the same boxes that draw the building also stop the visitor, so there is no physics engine.",
+        "- About 5,000 lines of TypeScript generate the building, landscape and paintings. No 3D models or textures are downloaded.\n- Walking and turning speeds are capped, so the tour never lurches.\n- The pool really reflects the museum: the scene is drawn a second time.\n- Effects step down by themselves when the frame rate drops.",
       outcome:
-        "Seven projects on show, each painting linking to its case study on this site. Visitors can follow the scroll-guided tour or walk around with keyboard and mouse, or by touch. It opens on a clear summer day, and one click brings in the live weather in the Cotswolds, or a preview of fog, rain, snow and the four seasons. Every push to main deploys it.",
+        "Seven projects on show, with a guided tour, free walking, live Cotswolds weather and four seasons.",
     },
     architecture: {
       summary:
@@ -720,25 +892,52 @@ const allProjects: Project[] = [
           ],
         },
       ],
+      flow: {
+        title: "Follow one scroll",
+        steps: [
+          { box: "Lenis", text: "You scroll. That sets where the visitor should be." },
+          { box: "Tour route", text: "The camera moves there, no faster than a walk." },
+          { box: "React Three Fiber", text: "The scene is drawn from the new spot." },
+          { box: "GLSL shaders", text: "The pool gets its reflection." },
+          { box: "Postprocessing", text: "Shadows, glow and colour finish the picture." },
+          { box: "Adaptive quality", text: "If that took too long, the next frames do less." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Everything is generated in code",
+          why: "Nothing to download or license, and it can all change with the season.",
+          cost: "Every object has to be written by hand.",
+        },
+        {
+          choice: "No physics engine",
+          why: "The boxes that draw the walls can also stop you.",
+          cost: "Only simple shapes work well.",
+        },
+      ],
     },
   },
   {
     slug: "portfolio-cms",
     title: "Portfolio & CMS",
-    categories: ["Full-stack & Side"],
-    period: "Jun – Dec 2026",
-    dateValue: 202612,
+    categories: ["Full-stack"],
+    period: "Jun 2026 – now",
+    dateValue: 202606,
     role: "Solo build",
-    oneLiner: "The site you're on: a static-fast Next.js portfolio whose owner can log in and edit any project in place, backed by a headless CMS and PostgreSQL.",
+    oneLiner: "This site: a fast Next.js portfolio I can edit in place, backed by a headless CMS.",
     tags: ["Next.js", "TypeScript", "Payload CMS", "PostgreSQL", "Tailwind CSS", "Vercel"],
     metric: "Edits go live on save, while visitors still get static pages",
     image: "/images/projects/portfolio-journey.jpg",
     repo: "https://github.com/Ynot1996/portfolio_v2",
     story: {
-      background: "The first version kept every project, skill and milestone in one TypeScript file. It was fast and simple, but fixing a typo meant a code change, a pull request and a deployment.",
-      challenge: "Make the content editable without giving up what a static site does well. Visitors should download no editor and wait for no database, a saved change should appear straight away, and the site should stay up even if the CMS does not.",
-      approach: "Content moved to a separate Payload CMS on PostgreSQL, and the site reads it over REST into cached static pages. The owner logs in on the site itself and clicks any text to change it; that editor is a separate bundle, loaded only on a browser that has logged in. Every save passes through a small proxy that forwards it to the CMS and clears the page cache once the CMS accepts it. The CMS alone decides who may write, and a save is refused if someone changed the same field in the meantime.",
-      outcome: "Projects, skills and the journey timeline can all be edited on the page or in the admin, with no deployment. Pages are still served as static HTML, and if the CMS can't be reached the site falls back to a copy of the content kept in the code.",
+      background:
+        "Fixing a typo used to mean a code change, a pull request and a deployment.",
+      challenge:
+        "Make everything editable, keep the speed of a static site, and stay up even if the CMS goes down.",
+      approach:
+        "- Content lives in Payload CMS on PostgreSQL. Visitors get cached, static pages.\n- Once logged in, I click any text on the site to change it.\n- Visitors never download the editor.\n- A save reaches the CMS first, then refreshes the page.",
+      outcome:
+        "Projects, skills and the journey can be edited on the page with no deployment. If the CMS fails, a built-in copy takes over.",
     },
     architecture: {
       summary: "Reads are cached static pages; only the owner's writes travel through to the CMS, and each accepted write refreshes the cache.",
@@ -770,6 +969,28 @@ const allProjects: Project[] = [
           ],
         },
       ],
+      flow: {
+        title: "Follow one edit",
+        steps: [
+          { box: "Owner", text: "I click a line of text and change it." },
+          { box: "Write proxy", text: "The site passes the change on to the CMS." },
+          { box: "Payload CMS", text: "The CMS checks who I am, and refuses if the text changed in the meantime." },
+          { box: "PostgreSQL", text: "The new text is saved." },
+          { box: "Next.js", text: "The cached page is cleared, so the next visitor gets the new one." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Cached pages, not live queries",
+          why: "Pages load fast, and visitors never wait for the database.",
+          cost: "A change made in the CMS itself can take a minute to show.",
+        },
+        {
+          choice: "A copy of the content in the code",
+          why: "The site is never blank, even with the CMS down.",
+          cost: "The copy has to be kept up to date.",
+        },
+      ],
     },
   },
 
@@ -777,25 +998,24 @@ const allProjects: Project[] = [
   {
     slug: "flashlearn",
     title: "FlashLearn",
-    categories: ["Team & Course"],
+    categories: ["Team", "Course"],
     period: "Jan – Apr 2026",
-    dateValue: 202604,
+    dateValue: 202601,
     role: "Led architecture · team of 5",
-    oneLiner:
-      "A Python CS-learning platform built by a 5-person Agile team, with a security-first design.",
+    oneLiner: "A platform for learning computer science, built by a five-person Agile team.",
     tags: ["Python", "Flask", "UML", "Agile", "Security"],
     metric: "5-person Agile · 2 sprints",
     image: "/images/projects/flashlearn.png",
     repo: "https://github.com/Ynot1996/BUS-Group-Project",
     story: {
       background:
-        "A University of Birmingham team project to build a platform that helps people learn computer-science fundamentals.",
+        "A University of Birmingham team project to help people learn the basics of computer science.",
       challenge:
-        "Coordinate five people across two high-intensity sprints while keeping the architecture coherent and the platform secure.",
+        "Keep five people building one coherent, secure design across two sprints.",
       approach:
-        "I led the system-architecture phase, producing three UML diagram types (Use Case, Class, Sequence) to map 5+ complex user interactions and backend workflows, and hardened the platform with salted password hashing and Flask session management to neutralise rainbow-table attacks. I also ran the team's Git/GitHub and Trello workflow across both sprints.",
+        "- I led the architecture, with use case, class and sequence diagrams.\n- I added salted password hashing and session management.\n- I ran the team's GitHub and Trello workflow.",
       outcome:
-        "A working, security-conscious learning platform delivered on an Agile cadence.",
+        "A working learning platform, delivered over two sprints.",
     },
     architecture: {
       layers: [
@@ -810,17 +1030,32 @@ const allProjects: Project[] = [
         },
         { title: "Data", nodes: [{ label: "Database" }] },
       ],
+      flow: {
+        title: "Follow one login",
+        steps: [
+          { box: "Browser UI", text: "You enter your name and password." },
+          { box: "Flask App", text: "The app receives the form and looks after your session." },
+          { box: "Auth", text: "The password is salted and hashed, then compared. It's never stored as text." },
+          { box: "Learning Logic", text: "Your topics and questions are ready." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Diagrams before code",
+          why: "Five people could build separate parts that fit together.",
+          cost: "Less of the first sprint went on features.",
+        },
+      ],
     },
   },
   {
     slug: "focusedgroup",
     title: "Focused Group",
-    categories: ["AI & Data", "Full-stack & Side"],
-    period: "2023 – 2026",
-    dateValue: 202611,
+    categories: ["AI & Data", "Full-stack"],
+    period: "Feb 2023 – Nov 2026",
+    dateValue: 202302,
     role: "Solo rebuild · from an ITRI capstone",
-    oneLiner:
-      "A stock-forecasting web app that predicts next-session direction and an 80% price range for major US & UK indices — and trains a model on demand for any ticker you type in.",
+    oneLiner: "Forecasts the next day's direction and price range for stock indices, with honest backtests.",
     tags: ["Python", "Flask", "scikit-learn", "Gradient Boosting", "FinTech"],
     metric: "Walk-forward backtested, no cherry-picking",
     image: "/images/projects/focusedgroup-outlook.jpg",
@@ -828,13 +1063,13 @@ const allProjects: Project[] = [
     live: "https://focusedgroup.onrender.com",
     story: {
       background:
-        "What began as my ITRI AI & Big Data capstone I rebuilt from the ground up into a production stock-forecasting app. Daily index direction is close to unpredictable, so the goal was a tool that is genuinely useful and honest — not one that inflates its accuracy.",
+        "My AI & Big Data capstone at ITRI, later rebuilt on my own. Daily market direction is close to unpredictable, so the point is to be honest about it.",
       challenge:
-        "Forecast next-session direction and a price range for live markets without fooling myself — no look-ahead leakage, no cherry-picked accuracy — while still making single-ticker inference fast enough to run live in the browser.",
+        "Forecast without fooling myself: no peeking at future data, and no picking the best-looking results.",
       approach:
-        "The served model is a gradient-boosted tree (scikit-learn HistGradientBoostingClassifier) for probability-of-up, plus two quantile regressors for the 80% price range, over 19 leakage-safe price/volume features. Everything is scored by an expanding-window walk-forward backtest against naive baselines (AUC, Brier, Sharpe, coverage). Heavy training runs offline via GitHub Actions and writes JSON artifacts the Flask app simply reads, so index forecasts are instant while any typed ticker is trained on demand in ~3–6s. The original LSTM is kept only as a reference benchmark — gradient-boosted trees were simpler, faster and no worse.",
+        "- Gradient-boosted trees predict the direction, plus an 80% price range.\n- Every result comes from a walk-forward backtest against simple baselines.\n- Models retrain daily. Any ticker you type is trained in about 3–6 seconds.",
       outcome:
-        "A bilingual (EN / 中文) four-tab dashboard — forecasts, performance charts, a model explainer and live market news — that openly reports ~54% accuracy alongside the full model comparison and calibration, retrains itself daily and deploys automatically.",
+        "About 54% accuracy, shown openly beside the alternatives, in English and Chinese.",
     },
     architecture: {
       summary:
@@ -866,17 +1101,39 @@ const allProjects: Project[] = [
         },
         { title: "Data", nodes: [{ label: "JSON artifacts" }, { label: "SQLite news" }] },
       ],
+      flow: {
+        title: "Follow one forecast",
+        steps: [
+          { box: "Yahoo Finance OHLCV", text: "Each day's prices are downloaded." },
+          { box: "19 leakage-safe features", text: "They become 19 signals that never look ahead." },
+          { box: "GBDT + quantiles", text: "The model estimates the direction and a likely range." },
+          { box: "Walk-forward backtest", text: "It's scored only on days it hasn't seen." },
+          { box: "JSON artifacts", text: "The result is saved as a small file." },
+          { box: "Dashboard", text: "The page reads the file, so it opens at once." },
+        ],
+      },
+      decisions: [
+        {
+          choice: "Boosted trees instead of the original LSTM",
+          why: "Simpler, faster and no worse.",
+          cost: "A neural network might suit much more data better.",
+        },
+        {
+          choice: "Train ahead, then read a file",
+          why: "Index forecasts load instantly.",
+          cost: "They're as fresh as the last daily run.",
+        },
+      ],
     },
   },
   {
     slug: "ooxx",
     title: "OOXX — Tic-Tac-Toe",
-    categories: ["Full-stack & Side"],
+    categories: ["Game"],
     period: "Mar 2025",
     dateValue: 202503,
     role: "Personal side project",
-    oneLiner:
-      "A browser Tic-Tac-Toe game drilling front-end fundamentals — state, win detection, clean CSS.",
+    oneLiner: "Tic-tac-toe for two in the browser, in plain JavaScript.",
     tags: ["JavaScript", "CSS", "DOM", "Game"],
     image: "/images/projects/ooxx-game.jpg",
     imageFit: "contain",
@@ -884,12 +1141,13 @@ const allProjects: Project[] = [
     live: "https://ynot1996.github.io/ooxx/",
     story: {
       background:
-        "A from-scratch Tic-Tac-Toe to drill the fundamentals — the DOM, state management and styling.",
+        "A small project to practise the basics of the front end.",
       challenge:
-        "Tracking game state and detecting wins and draws reliably across every board configuration.",
+        "Keep track of turns, and spot every win and draw.",
       approach:
-        "I implemented the board and turn logic in vanilla JavaScript with a tidy, responsive CSS layout.",
-      outcome: "A small but complete, fully playable game.",
+        "- Board and turns in plain JavaScript.\n- A space-themed look in CSS.",
+      outcome:
+        "A small, playable game. It builds on an original by Marc Frances.",
     },
     architecture: {
       layers: [
@@ -903,6 +1161,15 @@ const allProjects: Project[] = [
         },
         { title: "Render", nodes: [{ label: "DOM Update" }] },
       ],
+      flow: {
+        title: "Follow one move",
+        steps: [
+          { box: "Board UI", text: "You click a square." },
+          { box: "Turn State", text: "The game checks it's free, and whose turn it is." },
+          { box: "Win / Draw Check", text: "It looks for three in a row." },
+          { box: "DOM Update", text: "The board shows the move." },
+        ],
+      },
     },
   },
 ];
@@ -930,10 +1197,36 @@ export const projects: Project[] = allProjects
 // Honest, verifiable numbers. The project count is derived from `projects`
 // so it never drifts out of sync when projects are added or removed.
 export const stats: Stat[] = [
-  { label: "Featured projects", value: projects.length, suffix: "" },
-  { label: "1st-prize hackathon", value: 1, suffix: "" },
-  { label: "Bootcamp hours", value: 1250, suffix: "+" },
-  { label: "Public repositories", value: 20, suffix: "+" },
+  {
+    label: "Featured projects",
+    value: projects.length,
+    href: "/#work",
+    note: "From a multiplayer town to a study of AI agents. Search them, or sort by date.",
+    go: "See the projects",
+  },
+  {
+    label: "1st-prize hackathon",
+    value: 1,
+    href: "/projects/eduinvest",
+    note: "FrontierTechX, March 2026. Our team built EduInvest: student funding held in smart contracts.",
+    go: "See EduInvest",
+  },
+  {
+    label: "Bootcamp hours",
+    value: 1250,
+    suffix: "+",
+    href: "/#journey:mypocket",
+    note: "350 hours of AI and big data at ITRI, then 900 hours of full-stack with Taiwan's Ministry of Labor.",
+    go: "Drive to that stop",
+  },
+  {
+    label: "Public repositories",
+    value: 20,
+    suffix: "+",
+    href: "https://github.com/Ynot1996?tab=repositories",
+    note: "Nearly everything on this site is open source, so you can read how it was built.",
+    go: "Open GitHub",
+  },
 ];
 
 /* -------------------------------- Timeline ------------------------------- */
@@ -1134,6 +1427,16 @@ export const timeline: Milestone[] = [
     kind: "project",
     phase: "London",
     slug: "votive",
+  },
+  {
+    year: "2026",
+    period: "Nov 2026 – now",
+    title: "3D Museum Portfolio",
+    org: "Live",
+    description: "My projects as a 3D museum in the browser, with a guided tour and free walking.",
+    kind: "project",
+    phase: "London",
+    slug: "museum",
   },
   {
     year: "2026",
