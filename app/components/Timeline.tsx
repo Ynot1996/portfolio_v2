@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   animate,
@@ -218,6 +218,27 @@ function buildRoute(timeline: Milestone[]) {
 }
 type Route = ReturnType<typeof buildRoute>;
 
+/** Points about 2px apart along the road. Worked out from its pieces: asking the browser for each one is very slow. */
+function sampleRoad(pieces: Piece[], total: number): Sample[] {
+  const samples: Sample[] = [{ l: 0, ...pieces[0].pts[0] }];
+  for (const { pts } of pieces) {
+    const [p0, p1, p2, p3] = pts;
+    const end = pts[pts.length - 1];
+    const steps = Math.ceil((Math.hypot(end.x - p0.x, end.y - p0.y) * (pts.length === 2 ? 1 : 1.5)) / 2);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      const at = (k: "x" | "y") =>
+        pts.length === 2 ? u * p0[k] + t * p1[k] : u ** 3 * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t ** 3 * p3[k];
+      const x = at("x"), y = at("y");
+      const prev = samples[samples.length - 1];
+      samples.push({ l: prev.l + Math.hypot(x - prev.x, y - prev.y), x, y });
+    }
+  }
+  // the browser's own length wins, so that both agree on where a stop is
+  const scale = total / samples[samples.length - 1].l;
+  return samples.map((q) => ({ ...q, l: q.l * scale }));
+}
+
 function Kerb({ d, phase }: { d: string; phase: Phase }) {
   const k = PHASE_STYLE[phase].kerb;
   return (
@@ -298,11 +319,7 @@ function SideSnake({ route }: { route: Route }) {
     const path = pathRef.current;
     if (!path) return;
     const total = path.getTotalLength();
-    const samples: Sample[] = [];
-    for (let l = 0; l <= total; l += 2) {
-      const p = path.getPointAtLength(l);
-      samples.push({ l, x: p.x, y: p.y });
-    }
+    const samples = sampleRoad(pieces, total);
     const stops = pos.map(({ x, y }) => {
       let best = samples[0];
       for (const q of samples) {
@@ -319,7 +336,7 @@ function SideSnake({ route }: { route: Route }) {
     place(stops[at]);
     setActive(at);
     setReady(true);
-  }, [s, place, pos]);
+  }, [s, place, pos, pieces]);
 
   const driveTo = useCallback(
     (idx: number) => {
@@ -594,6 +611,22 @@ function SideSnake({ route }: { route: Route }) {
   );
 }
 
+/**
+ * The side-on track is thousands of shapes that a phone never shows, so it isn't in the
+ * page's HTML: wide screens draw it once the page is up, in space kept free for it.
+ */
+function WideTrack({ route }: { route: Route }) {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const screen = window.matchMedia("(min-width: 1024px)"); // Tailwind's lg
+    const check = () => screen.matches && startTransition(() => setWide(true));
+    check();
+    screen.addEventListener("change", check);
+    return () => screen.removeEventListener("change", check);
+  }, []);
+  return wide ? <SideSnake route={route} /> : <div aria-hidden className="hidden pb-4 lg:block"><div style={{ height: route.H }} /></div>;
+}
+
 /* ------------------- narrow screens: slim top-down road ------------------- */
 // a thin road down the left edge, kerbed in each phase's colours; the car
 // follows the page scroll and lights the card beside it
@@ -739,7 +772,7 @@ export default function Timeline({ timeline, children }: { timeline: Milestone[]
       </div>
 
       <div className="mt-10">
-        <SideSnake route={route} />
+        <WideTrack route={route} />
         <TopRoad groups={route.groups} />
       </div>
 

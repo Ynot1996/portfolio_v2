@@ -40,7 +40,7 @@ const mono = localFont({
 export const metadata: Metadata = {
   title: "Tony Kang — Software Engineer in London",
   description:
-    "Tony (Wen-Teng) Kang — London-based software engineer with an MSc Computer Science (Distinction) from the University of Birmingham. Full-stack, AI/ML and fintech projects with an economics and finance background.",
+    "Tony Kang is a software engineer in London building full-stack, AI and fintech products. MSc Computer Science (Distinction), University of Birmingham.",
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "./" }, // each page's own address, whichever domain served it
   openGraph: {
@@ -52,8 +52,8 @@ export const metadata: Metadata = {
     images: [SHARE_IMAGE],
   },
   twitter: { card: "summary_large_image" },
-  // Proves to Google Search Console whose site this is; unset, no tag is written.
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
+  // Proves to Google Search Console whose site this is. Not a secret: it is in every page's HTML.
+  verification: { google: "-N8_KKxvJ8HiYmou4WwtABOGnqBnSMV0a0JesRfJ8r0" },
 };
 
 export default async function RootLayout({

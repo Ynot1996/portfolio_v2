@@ -665,8 +665,9 @@ const allProjects: Project[] = [
     tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
     metric: "Live multiplayer · Stripe Checkout · deploys on every push",
     image: "/images/projects/votive-winter.jpg",
-    repo: "https://github.com/Ynot1996/votive",
-    live: "https://132-145-41-124.sslip.io",
+    repoNote: "The code is private",
+    metricsRepo: "https://github.com/Ynot1996/votive",
+    live: "https://votivetown.com",
     story: {
       background:
         "It started as one cathedral where you queue at the door and light a candle. It grew into a small town you explore with other people.",

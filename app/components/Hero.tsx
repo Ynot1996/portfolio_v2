@@ -43,7 +43,7 @@ function StatChip({ stat, active }: { stat: Stat; active: boolean }) {
       className="group relative rounded-2xl border border-white/15 bg-white/5 px-4 py-3 outline-none backdrop-blur-sm transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-white/45 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-accent"
     >
       {/* what is behind the number: with a mouse or the keyboard, not on touch */}
-      <span className="pointer-events-none absolute bottom-full left-0 z-10 mb-2.5 hidden w-60 translate-y-1 rounded-xl border border-white/15 bg-[#15151f]/95 px-3.5 py-3 text-left text-xs leading-relaxed text-white/85 opacity-0 shadow-lift transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:hover)]:block">
+      <span className="pointer-events-none absolute bottom-full left-0 z-10 mb-2.5 hidden w-60 translate-y-1 rounded-xl border border-white/15 bg-[#15151f]/95 px-3.5 py-3 text-left text-xs leading-relaxed text-white/85 opacity-0 shadow-lift transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:hover)_and_(min-width:640px)]:block">
         {stat.note}
         <span className="mt-1.5 flex items-center gap-1 font-medium text-violet-300">
           {stat.go} <FiArrowRight className="h-3 w-3" aria-hidden />
@@ -122,52 +122,41 @@ export default function Hero({ profile, stats, visits }: { profile: Profile; sta
         ref={ref}
         className="relative mx-auto flex min-h-screen max-w-content flex-col justify-center px-5 pb-20 pt-28 sm:px-8 sm:pt-32"
       >
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-white/80 backdrop-blur-sm"
+        <div
+          className="rise inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-white/80 backdrop-blur-sm"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-up" />
           <span {...edit("location")}>{profile.location}</span> ·{" "}
           <span {...edit("status")}>{profile.status}</span>
-        </motion.div>
+        </div>
 
-        <motion.h1
+        <h1
           {...edit("shortName")}
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.05 }}
-          className="display-fluid mt-6 max-w-4xl font-serif font-light text-white"
+          style={{ animationDelay: "0.05s" }}
+          className="rise display-fluid mt-6 max-w-4xl font-serif font-light text-white"
         >
           {profile.shortName}
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="mt-4 font-mono text-sm uppercase tracking-[0.18em] text-accent2"
+        <p
+          style={{ animationDelay: "0.1s" }}
+          className="rise mt-4 font-mono text-sm uppercase tracking-[0.18em] text-accent2"
           {...edit("role")}
         >
           {profile.role}
-        </motion.p>
+        </p>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.16 }}
-          className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg"
+        <p
+          style={{ animationDelay: "0.16s" }}
+          className="rise mt-5 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg"
           {...edit("intro")}
         >
           {profile.intro}
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-8 flex flex-wrap items-center gap-3"
+        <div
+          style={{ animationDelay: "0.2s" }}
+          className="rise mt-8 flex flex-wrap items-center gap-3"
         >
           <Link
             href="#work"
@@ -197,19 +186,17 @@ export default function Hero({ profile, stats, visits }: { profile: Profile; sta
             ))}
           </div>
           <EditSlot action="edit" type="profile" id={profile.id} label="Name, links & email" />
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.28 }}
-          className={`mt-12 grid grid-cols-2 gap-3 ${visits ? "max-w-3xl sm:grid-cols-5" : "max-w-2xl sm:grid-cols-4"}`}
+        <div
+          style={{ animationDelay: "0.28s" }}
+          className={`rise mt-12 grid grid-cols-2 gap-3 ${visits ? "max-w-3xl sm:grid-cols-5" : "max-w-2xl sm:grid-cols-4"}`}
         >
           {stats.map((s) => (
             <StatChip key={s.label} stat={s} active={inView} />
           ))}
           {visits && <VisitChip visits={visits} active={inView} live={onScreen} />}
-        </motion.div>
+        </div>
 
         <a
           href="#stack"
