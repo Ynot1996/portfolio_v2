@@ -52,8 +52,8 @@ export const metadata: Metadata = {
     images: [SHARE_IMAGE],
   },
   twitter: { card: "summary_large_image" },
-  // Proves to Google Search Console whose site this is; unset, no tag is written.
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
+  // Proves to Google Search Console whose site this is. Not a secret: it is in every page's HTML.
+  verification: { google: "-N8_KKxvJ8HiYmou4WwtABOGnqBnSMV0a0JesRfJ8r0" },
 };
 
 export default async function RootLayout({
