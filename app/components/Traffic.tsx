@@ -23,6 +23,8 @@ interface Report {
   days: number;
   /** Missing until the CMS can report on one app. */
   site?: string;
+  /** Visits by robots, or by whoever left without moving. Missing until the CMS keeps them. */
+  leftOut?: number;
   total: number;
   online: number;
   daily: (Count & { day: string })[];
@@ -179,12 +181,13 @@ export default function Traffic({
 }) {
   const [days, setDays] = useState(30);
   const [site, setSite] = useState(PORTFOLIO);
+  const [everyone, setEveryone] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
   const [problem, setProblem] = useState<"login" | "missing" | "offline" | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/visits/report?days=${days}&site=${site}`, { cache: "no-store" });
+      const res = await fetch(`/api/visits/report?days=${days}&site=${site}${everyone ? "&everyone=1" : ""}`, { cache: "no-store" });
       if (res.ok) {
         setReport(await res.json());
         setProblem(null);
@@ -194,7 +197,7 @@ export default function Traffic({
     } catch {
       setProblem("offline");
     }
-  }, [days, site]);
+  }, [days, site, everyone]);
 
   useEffect(() => {
     load();
@@ -241,6 +244,12 @@ export default function Traffic({
             ? "This browser isn't counted. Log in once on your other devices to leave them out too."
             : "This browser is counted until you log in to edit on it."}
         </p>
+        {report.leftOut !== undefined && (
+          <label className="flex items-center gap-2 text-sm text-muted">
+            <input type="checkbox" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} className="accent-accent" />
+            Include robots and people who left without moving ({report.leftOut})
+          </label>
+        )}
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Site and period">
           {report.site && sites.length > 0 && (
             <select
@@ -277,7 +286,7 @@ export default function Traffic({
         <Tile label="Here now" value={report.online} note="last 5 minutes" />
         <Tile label="Today" value={report.daily[report.daily.length - 1].visits} note="visits" />
         <Tile label={`Last ${report.days} days`} value={sum(report.daily)} note="visits" />
-        <Tile label="All time" value={report.total} note={!own ? "visits" : report.total < VISITS_SHOWN_FROM ? `visits; on the homepage from ${VISITS_SHOWN_FROM}` : "visits, as shown on the homepage"} />
+        <Tile label="All time" value={report.total} note={!own ? "visits, by people" : report.total < VISITS_SHOWN_FROM ? `visits; on the homepage from ${VISITS_SHOWN_FROM}` : "visits, as shown on the homepage"} />
       </div>
 
       <DailyChart daily={report.daily} />
