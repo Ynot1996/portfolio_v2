@@ -45,6 +45,10 @@ interface Summary extends Period {
   cities: Where[];
   path: { step: string; visitors: number }[];
   did: Named[];
+  // Missing until Votive has been updated
+  newcomers?: { redesigned: number | null; steps: { step: string; people: number; before: number | null }[] };
+  events?: { name: string; startsAt: number; people: number }[];
+  front?: { seen: number; went: number; languages: { name: string; seen: number; went: number }[] };
   loadSeconds: number | null;
   dishes: { name: string; cafe: string; started: number; finished: number; stopsAt: string | null }[];
   candles: { name: string; lit: number; sold: number }[];
@@ -103,7 +107,8 @@ const stepsOf = ({ path, switchedOn }: Summary) =>
 
 /** Where the game loses the most people, in words. */
 function lookFirst(data: Summary): string[] {
-  const steps = stepsOf(data);
+  // What a new person is led through. The way to a candle is only worth mending once it can earn.
+  const steps = data.switchedOn.payments || !data.newcomers ? stepsOf(data) : data.newcomers.steps.map((s) => ({ step: s.step, visitors: s.people }));
   const found: string[] = [];
   const drops = steps
     .slice(1)
@@ -113,7 +118,7 @@ function lookFirst(data: Summary): string[] {
   if (drops[0]) {
     const { from, to, lost } = drops[0];
     const name = (step: string) => step.split(/[:(]/)[0].trim();
-    found.push(`Most people are lost between "${name(from.step)}" and "${name(to.step)}": ${lost} of ${from.visitors} (${percent(lost, from.visitors)}).`);
+    found.push(`Most ${steps[0].step === "Arrived" ? "" : "new "}people are lost between "${name(from.step)}" and "${name(to.step)}": ${lost} of ${from.visitors} (${percent(lost, from.visitors)}).`);
   }
   const dish = data.dishes
     .filter((d) => d.started >= ENOUGH_DISHES && d.finished < d.started)
@@ -129,7 +134,7 @@ function lookFirst(data: Summary): string[] {
 const money = ({ currency, cents }: Summary["income"][number]) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
 
-function Table({ title, head, rows, empty }: { title: string; head: string[]; rows: (string | number)[][]; empty: string }) {
+function Table({ title, head, rows, empty, note }: { title: string; head: string[]; rows: (string | number)[][]; empty: string; note?: string }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-line bg-panel p-5">
       <h3 className="text-sm font-semibold text-ink">{title}</h3>
@@ -143,8 +148,8 @@ function Table({ title, head, rows, empty }: { title: string; head: string[]; ro
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r[0]} className="border-t border-line align-top">
+            {rows.map((r, n) => (
+              <tr key={n} className="border-t border-line align-top">
                 {r.map((c, i) => (
                   <td key={i} className={`py-2 text-ink ${i ? "pl-3 text-right tabular-nums" : ""}`}>{c}</td>
                 ))}
@@ -155,6 +160,7 @@ function Table({ title, head, rows, empty }: { title: string; head: string[]; ro
       ) : (
         <p className="mt-3 text-sm text-muted">{empty}</p>
       )}
+      {note && <p className="mt-4 text-xs text-muted">{note}</p>}
     </div>
   );
 }
@@ -206,7 +212,9 @@ export default function VotiveStats() {
   const played = data.path[2].visitors;
   const paid = data.path[data.path.length - 1].visitors;
   const hints = lookFirst(data);
-  const { before } = data;
+  const { before, newcomers, events = [], front = { seen: 0, went: 0, languages: [] } } = data;
+  const redesigned = newcomers?.redesigned && new Date(newcomers.redesigned).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const share = (n: number, of: number) => `${n}\u00a0(${percent(n, of)})`;
   /** What it was in the period before, to compare with. */
   const was = (now: number | null, then: number | null | undefined, unit = "") => {
     if (!before) return "no earlier period to compare yet";
@@ -252,7 +260,7 @@ export default function VotiveStats() {
           value={data.avgMinutes === null ? "–" : `${data.avgMinutes} min`}
           note={was(data.avgMinutes, before?.avgMinutes, " min")}
         />
-        <Tile label="Played" value={percent(played, arrived)} note="talked, cooked, ordered or lit a candle" />
+        <Tile label="Played" value={percent(played, arrived)} note="talked, cooked, ordered, lit a candle, wished or shared" />
         <Tile label="Back the next day" value={percent(d1.returned, d1.cohort)} note={`${d1.returned} of ${d1.cohort}, ever`} />
         <Tile
           label="Back a week later"
@@ -284,6 +292,38 @@ export default function VotiveStats() {
           </p>
         )}
       </div>
+
+      {newcomers && (
+        <Table
+          title="New people's first visit"
+          head={["How far they got", redesigned ? `Since ${redesigned}` : "Now", "Before"]}
+          rows={newcomers.steps.map((s) => [s.step, share(s.people, newcomers.steps[0].people), s.before === null ? "–" : share(s.before, newcomers.steps[0].before ?? 0)])}
+          empty=""
+          note={
+            redesigned
+              ? `The first minute was redesigned on ${redesigned}. "Before" is everyone new until then.`
+              : 'The left column starts with the first new person to choose who to be; "Before" is everyone new until then.'
+          }
+        />
+      )}
+      {(events.length > 0 || front.seen > 0) && (
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          <Table
+            title="Events"
+            head={["Event", "Began", "People"]}
+            rows={events.map((e) => [e.name, new Date(e.startsAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), e.people])}
+            empty="No event in this period."
+            note="Everyone active in the town while it was on. Times are yours."
+          />
+          <Table
+            title="From the official site into the town"
+            head={["Language", "Read it", "Went in"]}
+            rows={front.languages.map((l) => [l.name, l.seen, share(l.went, l.seen)])}
+            empty="Nobody has read it yet."
+            note="Counted by browser tab. People who open the town directly are not in these."
+          />
+        </div>
+      )}
 
       <DailyChart daily={everyDay(data)} title="People per day" first="people" second="new" />
 
