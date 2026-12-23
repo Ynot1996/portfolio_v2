@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
-import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiArrowRight, FiDownload } from "react-icons/fi";
+import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiArrowRight, FiDownload, FiPlay } from "react-icons/fi";
 import type { Stat, Profile } from "../data";
 import { editAttr } from "../lib/editRef";
 import { EditSlot } from "./edit/bridge";
@@ -78,7 +78,15 @@ function VisitChip({ visits, active, live }: { visits: Visits; active: boolean; 
   );
 }
 
-export default function Hero({ profile, stats, visits }: { profile: Profile; stats: Stat[]; visits: Visits | null }) {
+interface Props {
+  profile: Profile;
+  stats: Stat[];
+  visits: Visits | null;
+  /** Where Votive, the project to try first, can be played. */
+  game?: string;
+}
+
+export default function Hero({ profile, stats, visits, game }: Props) {
   const edit = (field: keyof Profile) => editAttr("profile", profile.id, field);
   const socials = [
     { label: "GitHub", href: profile.github, Icon: FiGithub },
@@ -158,9 +166,21 @@ export default function Hero({ profile, stats, visits }: { profile: Profile; sta
           style={{ animationDelay: "0.2s" }}
           className="rise mt-8 flex flex-wrap items-center gap-3"
         >
+          {game && (
+            <a
+              href={game}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <FiPlay className="h-4 w-4 fill-current" aria-hidden /> Play Votive, my online game
+            </a>
+          )}
           <Link
             href="#work"
-            className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent"
+            className={`rounded-xl px-5 py-3 text-sm font-semibold outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent ${
+              game ? "border border-white/30 bg-white/5 text-white backdrop-blur-sm hover:border-white/60" : "bg-white text-black"
+            }`}
           >
             View work
           </Link>

@@ -26,17 +26,38 @@ async function load(endpoint: string, init?: RequestInit) {
   }
 }
 
+// Programs that open pages don't move a mouse, so nothing is counted until
+// someone has. The live apps' tracker, in the CMS, does the same.
+const SIGNS = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"] as const;
+let someone = false;
+
+/** Calls back as soon as a person shows, or at once if one has. Returns a way to stop waiting. */
+function onceSomeone(act: () => void) {
+  if (someone) return act();
+  const stop = () => SIGNS.forEach((name) => window.removeEventListener(name, seen, true));
+  function seen(e: Event) {
+    if (!e.isTrusted) return;
+    someone = true;
+    stop();
+    act();
+  }
+  SIGNS.forEach((name) => window.addEventListener(name, seen, { capture: true, passive: true }));
+  return stop;
+}
+
 /** In the layout: reports each page a visitor opens, but not the owner's own visits. */
 export function VisitTracker({ endpoint }: { endpoint: string }) {
   const pathname = usePathname();
   useEffect(() => {
-    if (/^\/(dashboard|edit|drafts)/.test(pathname) || isOwnerBrowser()) return;
-    // text/plain keeps this a single request (no CORS preflight)
-    load(endpoint, {
-      method: "POST",
-      keepalive: true,
-      body: JSON.stringify({ path: pathname, referrer: document.referrer }),
-    });
+    if (/^\/(dashboard|edit|drafts)/.test(pathname) || isOwnerBrowser() || navigator.webdriver) return;
+    return onceSomeone(() =>
+      // text/plain keeps this a single request (no CORS preflight)
+      void load(endpoint, {
+        method: "POST",
+        keepalive: true,
+        body: JSON.stringify({ path: pathname, referrer: document.referrer }),
+      })
+    );
   }, [endpoint, pathname]);
   return null;
 }
