@@ -47,8 +47,11 @@ interface Summary extends Period {
   did: Named[];
   // Missing until Votive has been updated
   newcomers?: { redesigned: number | null; steps: { step: string; people: number; before: number | null }[] };
-  events?: { name: string; startsAt: number; people: number }[];
+  events?: { name: string; startsAt: number; people: number; held?: number }[];
   front?: { seen: number; went: number; languages: { name: string; seen: number; went: number }[] };
+  /** One person asking another, and how often the answer was yes. */
+  meetings?: { name: string; asked: number; yes: number }[];
+  candy?: { given: number; spent: number };
   loadSeconds: number | null;
   dishes: { name: string; cafe: string; started: number; finished: number; stopsAt: string | null }[];
   candles: { name: string; lit: number; sold: number }[];
@@ -72,13 +75,34 @@ function everyDay({ days, daily }: Summary) {
   });
 }
 
+/** A long list shows this many until it is opened. One or two more than that aren't worth hiding. */
+const FEW = 8;
+function useFold<T>(rows: T[]) {
+  const [open, setOpen] = useState(false);
+  const long = rows.length > FEW + 2;
+  return {
+    shown: long && !open ? rows.slice(0, FEW) : rows,
+    more: long && (
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="mt-3 rounded-lg border border-line px-3 py-1.5 text-xs text-ink outline-none hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        {open ? "Show fewer" : `Show all ${rows.length}`}
+      </button>
+    ),
+  };
+}
+
 /** Shares of everyone who came, as bars. */
 function Shares({ title, rows, of, note }: { title: string; rows: Named[]; of: number; note?: string }) {
+  const { shown, more } = useFold(rows);
   return (
     <div className="rounded-2xl border border-line bg-panel p-5">
       <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <ol className="mt-3 grid gap-3">
-        {rows.map((r) => (
+        {shown.map((r) => (
           <li key={r.name} className="text-sm">
             <div className="flex justify-between gap-4">
               <span className="text-ink">{r.name}</span>
@@ -92,6 +116,7 @@ function Shares({ title, rows, of, note }: { title: string; rows: Named[]; of: n
           </li>
         ))}
       </ol>
+      {more}
       {note && <p className="mt-4 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -135,6 +160,7 @@ const money = ({ currency, cents }: Summary["income"][number]) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
 
 function Table({ title, head, rows, empty, note }: { title: string; head: string[]; rows: (string | number)[][]; empty: string; note?: string }) {
+  const { shown, more } = useFold(rows);
   return (
     <div className="overflow-x-auto rounded-2xl border border-line bg-panel p-5">
       <h3 className="text-sm font-semibold text-ink">{title}</h3>
@@ -148,7 +174,7 @@ function Table({ title, head, rows, empty, note }: { title: string; head: string
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, n) => (
+            {shown.map((r, n) => (
               <tr key={n} className="border-t border-line align-top">
                 {r.map((c, i) => (
                   <td key={i} className={`py-2 text-ink ${i ? "pl-3 text-right tabular-nums" : ""}`}>{c}</td>
@@ -160,6 +186,7 @@ function Table({ title, head, rows, empty, note }: { title: string; head: string
       ) : (
         <p className="mt-3 text-sm text-muted">{empty}</p>
       )}
+      {more}
       {note && <p className="mt-4 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -212,7 +239,7 @@ export default function VotiveStats() {
   const played = data.path[2].visitors;
   const paid = data.path[data.path.length - 1].visitors;
   const hints = lookFirst(data);
-  const { before, newcomers, events = [], front = { seen: 0, went: 0, languages: [] } } = data;
+  const { before, newcomers, events = [], meetings = [], candy, front = { seen: 0, went: 0, languages: [] } } = data;
   const redesigned = newcomers?.redesigned && new Date(newcomers.redesigned).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const share = (n: number, of: number) => `${n}\u00a0(${percent(n, of)})`;
   /** What it was in the period before, to compare with. */
@@ -260,7 +287,7 @@ export default function VotiveStats() {
           value={data.avgMinutes === null ? "–" : `${data.avgMinutes} min`}
           note={was(data.avgMinutes, before?.avgMinutes, " min")}
         />
-        <Tile label="Played" value={percent(played, arrived)} note="talked, cooked, ordered, lit a candle, wished or shared" />
+        <Tile label="Played" value={percent(played, arrived)} note="talked, ate, cooked, played, lit a candle or met somebody" />
         <Tile label="Back the next day" value={percent(d1.returned, d1.cohort)} note={`${d1.returned} of ${d1.cohort}, ever`} />
         <Tile
           label="Back a week later"
@@ -310,8 +337,8 @@ export default function VotiveStats() {
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <Table
             title="Events"
-            head={["Event", "Began", "People"]}
-            rows={events.map((e) => [e.name, new Date(e.startsAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), e.people])}
+            head={["Event", "Last began", "People"]}
+            rows={events.map((e) => [e.name, new Date(e.startsAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), e.held && e.held > 1 ? `${e.people} on average, ${e.held} times` : e.people])}
             empty="No event in this period."
             note="Everyone active in the town while it was on. Times are yours."
           />
@@ -341,6 +368,15 @@ export default function VotiveStats() {
         />
         <Shares title="What players do" rows={data.did} of={arrived} note="Things added to the game recently start low." />
       </div>
+      {meetings.length > 0 && (
+        <Table
+          title="Do people say yes to each other?"
+          head={["What", "Asked", "Yes"]}
+          rows={meetings.map((m) => [m.name, m.asked, m.asked ? `${m.yes}\u00a0(${percent(Math.min(m.yes, m.asked), m.asked)})` : m.yes])}
+          empty=""
+          note={candy && `Star candy in this period: ${candy.given.toLocaleString("en-GB")} given, ${candy.spent.toLocaleString("en-GB")} spent.`}
+        />
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Table
           title="Recipes"
@@ -360,7 +396,7 @@ export default function VotiveStats() {
         <Table title="Cities" head={["City", ...HEAD]} rows={data.cities.map((c) => [c.name, ...counts(c)])} empty="No data yet." />
       </div>
       <p className="text-xs text-muted">
-        A city is a guess from the address, often the nearest big one.{" "}
+        At most 50 cities are listed. A city is a guess from the address, often the nearest big one.{" "}
         <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">IP Geolocation by DB-IP</a>.
       </p>
       <p className="text-xs text-muted">
