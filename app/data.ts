@@ -661,53 +661,53 @@ const allProjects: Project[] = [
     dateValue: 202610,
     featured: true,
     role: "Solo build · live",
-    oneLiner: "A cozy multiplayer 3D town in the browser: learn café recipes, light a candle, meet others.",
+    oneLiner: "My online game: a small 3D town in the browser where people meet, skate, cook and light a candle.",
     tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
-    metric: "Live multiplayer · Stripe Checkout · deploys on every push",
+    metric: "Live multiplayer · 500+ automated tests · deploys on every push",
     image: "/images/projects/votive-winter.jpg",
     repoNote: "The code is private",
     metricsRepo: "https://github.com/Ynot1996/votive",
     live: "https://votivetown.com",
     story: {
       background:
-        "It started as one cathedral where you queue at the door and light a candle. It grew into a small town you explore with other people.",
+        "It started as one cathedral where you queue at the door and light a candle. It is now a small online town for people who'd rather not be alone: a street of shops, a market, a frozen lake and a chapel.",
       challenge:
-        "A shared place needs fair queues, live movement and payments a browser can't fake, and it has to work on a phone.",
+        "Strangers have to feel at ease with each other in one live 3D world, on a phone as well as on a computer.",
       approach:
-        "- A Node server owns each place's capacity, queue and everyone's position, over WebSockets.\n- Each café teaches a real recipe in five decisions, with a tip after every answer.\n- Stripe prices come from the server, and a webhook finishes a payment if the browser closes.\n- Candles burn down in real time, for 4, 15 or 72 hours.",
+        "- One Node server runs the shared world over WebSockets. It decides prices, candles and games, so a browser can only ask.\n- People greet each other in ready sentences, each shown in the reader's own language. Then they skate hand in hand, cook against the clock or play pool.\n- The scenery is generated in code and merged. On phones that took the opening view from about 2 million triangles to 0.59 million.\n- It has its own analytics, which show where newcomers stop and what to change next.",
       outcome:
-        "Live on Oracle Cloud: six places, and six recipes across four cafés. Every push is type-checked, built and deployed.",
+        "Live at votivetown.com: six shops to walk into, a site in eight languages and a guide who speaks six. Every push is type-checked, built and deployed.",
     },
     architecture: {
-      summary:
-        "A React Three Fiber client talks to one Node/TypeScript server: WebSockets for positions, queues and candles, HTTP for sign-in and payments. The server keeps its state in SQLite and is deployed automatically on every push.",
+      summary: "A React Three Fiber client talks to one Node/TypeScript server: WebSockets for everything that happens in the town, HTTP for sign-in and payments. The server keeps its state in SQLite and is deployed automatically on every push.",
       layers: [
         {
           title: "Client",
           nodes: [
-            { label: "React Three Fiber", sub: "town · churches · phone joystick" },
-            { label: "Web Audio", sub: "synthesised sound" },
+            { label: "React Three Fiber", sub: "town · people · phone joystick" },
+            { label: "Web Audio", sub: "synthesised sound and music" },
           ],
         },
         {
           title: "Shared",
           nodes: [
-            { label: "shared/", sub: "places · candles · message types" },
+            { label: "shared/", sub: "map · menus · rules · message types" },
           ],
         },
         {
           title: "Transport",
           nodes: [
-            { label: "WebSocket", sub: "positions · queue · candles" },
+            { label: "WebSocket", sub: "movement · greetings · games" },
             { label: "HTTP /api", sub: "sign-in · checkout" },
           ],
         },
         {
           title: "Server · Node/TS",
           nodes: [
-            { label: "Rooms", sub: "capacity · FIFO queue · 90 s hold" },
-            { label: "Auth", sub: "Google · Apple ID tokens" },
-            { label: "Payments", sub: "Stripe Checkout · webhook" },
+            { label: "World", sub: "who is where · what they hold" },
+            { label: "Games", sub: "kitchen · pool · quiz · star candy" },
+            { label: "Accounts", sub: "sign-in · Stripe Checkout, built but off" },
+            { label: "Analytics", sub: "visits · first steps · events" },
           ],
         },
         {
@@ -725,19 +725,19 @@ const allProjects: Project[] = [
         },
       ],
       flow: {
-        title: "Follow one visitor into the chapel",
+        title: "Follow one dish through the restaurant's kitchen",
         steps: [
-          { box: "React Three Fiber", text: "You walk up to the chapel door in the browser." },
-          { box: "WebSocket", text: "Your position goes to the server, and to everyone near you." },
-          { box: "Rooms", text: "If it's full you join a queue. When a place frees up, it's held for you for 90 seconds." },
-          { box: "Payments", text: "You choose a candle. The server sets the price and Stripe takes the card." },
-          { box: "SQLite", text: "The candle is saved, so it keeps burning after you leave." },
+          { box: "React Three Fiber", text: "You and up to three others rent the kitchen and pick a dish." },
+          { box: "WebSocket", text: "Each chop and stir goes to the server as a request." },
+          { box: "Games", text: "The server checks you are at the right station, keeps the clock and tells everyone nearby." },
+          { box: "World", text: "If it goes well, the finished dish is in your hands. Give it away, or leave it on a table." },
+          { box: "SQLite", text: "It is saved, so whoever comes by in the next three days can still find it." },
         ],
       },
       decisions: [
         {
           choice: "The server decides, the browser asks",
-          why: "A changed browser can't skip the queue or set its own price.",
+          why: "A changed browser can't set its own price or win its own game.",
           cost: "Everything depends on one server being up.",
         },
         {
@@ -1177,9 +1177,9 @@ const allProjects: Project[] = [
 
 // Most important first. The CMS has its own copy of this order (projects.rank).
 const ORDER = [
+  "votive",
   "multi-agent-code-repair",
   "life200",
-  "votive",
   "regulens",
   "portfolio-cms",
   "museum",
@@ -1424,7 +1424,7 @@ export const timeline: Milestone[] = [
     period: "Oct 2026 – now",
     title: "Votive",
     org: "Live",
-    description: "A cozy online town to explore with others: cafés with real recipes, and a chapel with candles that burn in real time.",
+    description: "My online game: a small 3D town in the browser where people meet, skate, cook and light a candle.",
     kind: "project",
     phase: "London",
     slug: "votive",

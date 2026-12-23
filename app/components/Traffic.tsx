@@ -21,6 +21,8 @@ interface Count {
 }
 interface Report {
   days: number;
+  /** Missing until the CMS can report on one app. */
+  site?: string;
   total: number;
   online: number;
   daily: (Count & { day: string })[];
@@ -30,6 +32,7 @@ interface Report {
   countries: { name: string; visits: number }[];
 }
 
+const PORTFOLIO = "portfolio";
 const RANGES = [7, 30, 90];
 const REFRESH_MS = 20000;
 
@@ -175,12 +178,13 @@ export default function Traffic({
   scriptUrl: string;
 }) {
   const [days, setDays] = useState(30);
+  const [site, setSite] = useState(PORTFOLIO);
   const [report, setReport] = useState<Report | null>(null);
   const [problem, setProblem] = useState<"login" | "missing" | "offline" | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/visits/report?days=${days}`, { cache: "no-store" });
+      const res = await fetch(`/api/visits/report?days=${days}&site=${site}`, { cache: "no-store" });
       if (res.ok) {
         setReport(await res.json());
         setProblem(null);
@@ -190,7 +194,7 @@ export default function Traffic({
     } catch {
       setProblem("offline");
     }
-  }, [days]);
+  }, [days, site]);
 
   useEffect(() => {
     load();
@@ -224,18 +228,35 @@ export default function Traffic({
   const rows = projects
     .map((p) => ({ ...p, page: page(p.slug), app: app(p.slug) }))
     .sort((a, b) => (b.page?.visits ?? 0) + (b.app?.visits ?? 0) - (a.page?.visits ?? 0) - (a.app?.visits ?? 0));
+  const own = !report.site || report.site === PORTFOLIO;
+  const sites = rows.filter((r) => r.app).sort((a, b) => a.title.localeCompare(b.title));
   const unconnected = rows.some((r) => r.live && !r.app && r.slug !== "votive");
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          One visit is one person on one day. Updates every {REFRESH_MS / 1000} seconds.{" "}
+          One visit is one person on one day, counted once they move, scroll, tap or type, so that robots aren&apos;t. Updates every {REFRESH_MS / 1000} seconds.{" "}
           {isOwnerBrowser()
             ? "This browser isn't counted. Log in once on your other devices to leave them out too."
             : "This browser is counted until you log in to edit on it."}
         </p>
-        <div className="flex gap-1" role="group" aria-label="Period">
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Site and period">
+          {report.site && sites.length > 0 && (
+            <select
+              aria-label="Site"
+              value={site}
+              onChange={(e) => setSite(e.target.value)}
+              className="mr-2 rounded-lg border border-line bg-panel px-3 py-1.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <option value={PORTFOLIO}>This portfolio</option>
+              {sites.map((r) => (
+                <option key={r.slug} value={r.slug}>
+                  {r.title}
+                </option>
+              ))}
+            </select>
+          )}
           {RANGES.map((r) => (
             <button
               key={r}
@@ -256,59 +277,61 @@ export default function Traffic({
         <Tile label="Here now" value={report.online} note="last 5 minutes" />
         <Tile label="Today" value={report.daily[report.daily.length - 1].visits} note="visits" />
         <Tile label={`Last ${report.days} days`} value={sum(report.daily)} note="visits" />
-        <Tile label="All time" value={report.total} note={report.total < VISITS_SHOWN_FROM ? `visits; on the homepage from ${VISITS_SHOWN_FROM}` : "visits, as shown on the homepage"} />
+        <Tile label="All time" value={report.total} note={!own ? "visits" : report.total < VISITS_SHOWN_FROM ? `visits; on the homepage from ${VISITS_SHOWN_FROM}` : "visits, as shown on the homepage"} />
       </div>
 
       <DailyChart daily={report.daily} />
 
-      <div className="overflow-x-auto rounded-2xl border border-line bg-panel p-5">
-        <h3 className="text-sm font-semibold text-ink">Projects, last {report.days} days</h3>
-        <table className="mt-3 w-full min-w-[420px] text-left text-sm">
-          <thead className="text-xs text-muted">
-            <tr>
-              <th className="py-2 font-medium">Project</th>
-              <th className="py-2 text-right font-medium">Project page visits</th>
-              <th className="py-2 text-right font-medium">Live app visits</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.slug} className="border-t border-line">
-                <td className="py-2 pr-4">
-                  <Link href={r.slug === "votive" ? "/dashboard/votive" : `/projects/${r.slug}`} className="text-ink hover:text-accent">
-                    {r.title}
-                  </Link>
-                </td>
-                <td className="py-2 text-right tabular-nums text-ink">{r.page?.visits ?? 0}</td>
-                <td className="py-2 text-right tabular-nums text-ink">
-                  {r.slug === "votive" ? (
-                    // counts its own visitors, on its own server
-                    <Link href="/dashboard/votive" className="text-accent hover:underline">See its numbers</Link>
-                  ) : r.app ? (
-                    r.app.visits
-                  ) : (
-                    <span className="text-muted">{r.live ? "Not connected" : "No live app"}</span>
-                  )}
-                </td>
+      {own && (
+        <div className="overflow-x-auto rounded-2xl border border-line bg-panel p-5">
+          <h3 className="text-sm font-semibold text-ink">Projects, last {report.days} days</h3>
+          <table className="mt-3 w-full min-w-[420px] text-left text-sm">
+            <thead className="text-xs text-muted">
+              <tr>
+                <th className="py-2 font-medium">Project</th>
+                <th className="py-2 text-right font-medium">Project page visits</th>
+                <th className="py-2 text-right font-medium">Live app visits</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {unconnected && (
-          <details className="mt-4 text-sm text-muted">
-            <summary className="cursor-pointer hover:text-ink">How to connect a live app</summary>
-            <p className="mt-2">
-              Add this line to the app&apos;s HTML, before <code>&lt;/body&gt;</code>. The app is recognised by the live demo
-              address saved on its project, and shows up here after its first visit.
-            </p>
-            <code className="mt-2 block overflow-x-auto whitespace-nowrap rounded-lg bg-panel2 p-3 text-xs text-ink">
-              {`<script defer src="${scriptUrl}"></script>`}
-            </code>
-          </details>
-        )}
-      </div>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.slug} className="border-t border-line">
+                  <td className="py-2 pr-4">
+                    <Link href={r.slug === "votive" ? "/dashboard/votive" : `/projects/${r.slug}`} className="text-ink hover:text-accent">
+                      {r.title}
+                    </Link>
+                  </td>
+                  <td className="py-2 text-right tabular-nums text-ink">{r.page?.visits ?? 0}</td>
+                  <td className="py-2 text-right tabular-nums text-ink">
+                    {r.slug === "votive" ? (
+                      // counts its own visitors, on its own server
+                      <Link href="/dashboard/votive" className="text-accent hover:underline">See its numbers</Link>
+                    ) : r.app ? (
+                      r.app.visits
+                    ) : (
+                      <span className="text-muted">{r.live ? "Not connected" : "No live app"}</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {unconnected && (
+            <details className="mt-4 text-sm text-muted">
+              <summary className="cursor-pointer hover:text-ink">How to connect a live app</summary>
+              <p className="mt-2">
+                Add this line to the app&apos;s HTML, before <code>&lt;/body&gt;</code>. The app is recognised by the live demo
+                address saved on its project, and shows up here after its first visit.
+              </p>
+              <code className="mt-2 block overflow-x-auto whitespace-nowrap rounded-lg bg-panel2 p-3 text-xs text-ink">
+                {`<script defer src="${scriptUrl}"></script>`}
+              </code>
+            </details>
+          )}
+        </div>
+      )}
 
-      {articles.length > 0 && (
+      {own && articles.length > 0 && (
         <Ranking
           title={`Articles, last ${report.days} days`}
           rows={articles

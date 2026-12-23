@@ -83,7 +83,8 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
               {project.oneLiner}
             </p>
 
-            <ul {...edit("tags")} className="mb-5 mt-4 flex flex-wrap gap-2">
+            {/* held to the bottom with the row below, so that cards side by side line up however long the text is */}
+            <ul {...edit("tags")} className="mb-5 mt-auto flex flex-wrap gap-2 pt-4">
               {project.tags.slice(0, 4).map((t) => (
                 <li
                   key={t}
@@ -94,7 +95,7 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
               ))}
             </ul>
 
-            <div className="mt-auto flex items-center justify-between border-t border-line pt-4">
+            <div className="flex items-center justify-between border-t border-line pt-4">
               <span {...edit("period")} className="font-mono text-[11px] uppercase tracking-wide text-muted">
                 {project.period}
               </span>

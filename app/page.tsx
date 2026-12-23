@@ -15,7 +15,7 @@ export default async function Home() {
   return (
     <main>
       <StructuredData data={homeData(profile, techGroups.flatMap((g) => g.items.map((t) => t.name)))} />
-      <Hero profile={profile} stats={stats} visits={visits} />
+      <Hero profile={profile} stats={stats} visits={visits} game={projects.find((p) => p.slug === "votive")?.live} />
       <TechStack techGroups={techGroups} />
       <Projects projects={projects} />
       <Timeline timeline={timeline}>
