@@ -108,6 +108,18 @@ body {
   animation: ticker 32s linear infinite;
 }
 
+/* The hero's entrance. In CSS, so its text shows with the first paint instead of
+   waiting for the page's scripts. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.rise {
+  animation: rise 0.6s ease-out backwards;
+}
+
 /* hide scrollbar on horizontal rails */
 .no-scrollbar {
   -ms-overflow-style: none;
@@ -123,7 +135,8 @@ html:not([data-editing]) [data-empty] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-ticker {
+  .animate-ticker,
+  .rise {
     animation: none;
   }
   * {
