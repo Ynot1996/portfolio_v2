@@ -26,14 +26,14 @@ async function load(endpoint: string, init?: RequestInit) {
   }
 }
 
-// Programs that open pages don't move a mouse, so nothing is counted until
-// someone has. The live apps' tracker, in the CMS, does the same.
+// Programs that open pages don't move a mouse. So a page is reported as it opens,
+// and again once someone has: only then does it count as a person's visit. The live
+// apps' tracker, in the CMS, does the same.
 const SIGNS = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"] as const;
 let someone = false;
 
-/** Calls back as soon as a person shows, or at once if one has. Returns a way to stop waiting. */
+/** Calls back once, as soon as a person shows. Returns a way to stop waiting. */
 function onceSomeone(act: () => void) {
-  if (someone) return act();
   const stop = () => SIGNS.forEach((name) => window.removeEventListener(name, seen, true));
   function seen(e: Event) {
     if (!e.isTrusted) return;
@@ -49,15 +49,17 @@ function onceSomeone(act: () => void) {
 export function VisitTracker({ endpoint }: { endpoint: string }) {
   const pathname = usePathname();
   useEffect(() => {
-    if (/^\/(dashboard|edit|drafts)/.test(pathname) || isOwnerBrowser() || navigator.webdriver) return;
-    return onceSomeone(() =>
-      // text/plain keeps this a single request (no CORS preflight)
+    if (/^\/(dashboard|edit|drafts)/.test(pathname) || isOwnerBrowser()) return;
+    // text/plain keeps this a single request (no CORS preflight)
+    const tell = (person?: boolean) =>
       void load(endpoint, {
         method: "POST",
         keepalive: true,
-        body: JSON.stringify({ path: pathname, referrer: document.referrer }),
-      })
-    );
+        body: JSON.stringify({ path: pathname, referrer: document.referrer, person }),
+      });
+    if (someone) return tell();
+    tell(false);
+    if (!navigator.webdriver) return onceSomeone(() => tell(true));
   }, [endpoint, pathname]);
   return null;
 }
