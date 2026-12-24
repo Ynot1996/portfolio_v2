@@ -294,7 +294,7 @@ export default function VotiveStats() {
           value={percent(d7.returned, d7.cohort)}
           note={`${d7.returned} of ${d7.cohort}, on day 7${d30.cohort ? `; day 30: ${percent(d30.returned, d30.cohort)}` : ""}`}
         />
-        <Tile label="Most at once" value={data.peak} note="in town together, you included" />
+        <Tile label="Most at once" value={data.peak} note="in town together, without you or robots" />
         {data.switchedOn.payments ? (
           <Tile label="Income" value={data.income.map(money).join(" + ") || "0"} note={`${paid} paid (${percent(paid, arrived)} of people)`} />
         ) : (
