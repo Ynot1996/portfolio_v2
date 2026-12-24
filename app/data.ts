@@ -667,7 +667,7 @@ const allProjects: Project[] = [
     image: "/images/projects/votive-winter.jpg",
     repoNote: "The code is private",
     metricsRepo: "https://github.com/Ynot1996/votive",
-    live: "https://votivetown.com",
+    live: "https://votivetown.com/play",
     story: {
       background:
         "It started as one cathedral where you queue at the door and light a candle. It is now a small online town for people who'd rather not be alone: a street of shops, a market, a frozen lake and a chapel.",
