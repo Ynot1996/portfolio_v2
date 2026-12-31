@@ -268,6 +268,10 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
           {/* story */}
           <div className="max-w-2xl">
+            <section data-empty={project.inShort ? undefined : ""} className="mb-10 border-l-2 border-accent pl-5">
+              <h2 className="font-mono text-[11px] uppercase tracking-wide text-muted">In short</h2>
+              <p {...edit("inShort")} className="mt-2 text-lg leading-relaxed text-ink">{project.inShort}</p>
+            </section>
             <ol className="grid gap-10">
               {storyOrder.map((s, i) => (
                 <li key={s.key} data-empty={project.story[s.key] ? undefined : ""}>

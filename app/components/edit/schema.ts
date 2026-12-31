@@ -74,6 +74,8 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
       { name: "dateValue", label: "Started", kind: "month", required: true, help: "The month work began, used when visitors sort by date." },
       { name: "period", label: "Timeline text", kind: "text", help: "e.g. Mar 2026, Jun – Sep 2026, or Oct 2026 – now" },
       { name: "oneLiner", label: "Summary", kind: "textarea" },
+      { name: "inShort", label: "In short", kind: "textarea", help: "What it is and who made it, in a paragraph that makes sense on its own. Search engines and AI assistants quote it." },
+      { name: "searchTitle", label: "Title in search results", kind: "text", help: "What it is, in the words people search for. Follows the project's name." },
       { name: "role", label: "Role", kind: "text" },
       { name: "tags", label: "Stack", kind: "tags" },
       { name: "featured", label: "Recommended pick (star on the card)", kind: "checkbox" },

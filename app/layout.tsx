@@ -40,7 +40,7 @@ const mono = localFont({
 export const metadata: Metadata = {
   title: "Tony Kang — Software Engineer in London",
   description:
-    "Tony Kang is a software engineer in London building full-stack, AI and fintech products. MSc Computer Science (Distinction), University of Birmingham.",
+    "Tony Kang (Wen-Teng Kang) is a software engineer in London, building full-stack products, AI tools and the online game Votive. MSc Computer Science (Distinction), University of Birmingham.",
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "./" }, // each page's own address, whichever domain served it
   openGraph: {

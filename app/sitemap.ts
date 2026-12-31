@@ -10,8 +10,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     page(""),
     page("/projects"),
+    page("/about"),
     page("/contact"),
-    ...projects.map((p) => page(`/projects/${p.slug}`)),
+    ...projects.map((p) => page(`/projects/${p.slug}`, p.updatedAt ? { lastModified: p.updatedAt } : {})),
     ...(articles.length ? [page("/writing")] : []),
     ...articles.map((a) => page(`/writing/${a.slug}`, a.publishedOn ? { lastModified: a.publishedOn } : {})),
   ];
