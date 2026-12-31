@@ -6,11 +6,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { FiArrowUpRight, FiAward, FiExternalLink, FiStar } from "react-icons/fi";
 import type { Project } from "../data";
+import type { Crowd } from "../lib/content";
 import { editAttr } from "../lib/editRef";
 import { EditSlot } from "./edit/bridge";
 
-const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
-  function ProjectCard({ project }, ref) {
+const ProjectCard = forwardRef<HTMLDivElement, { project: Project; crowd?: Crowd | null }>(
+  function ProjectCard({ project, crowd }, ref) {
     const edit = (path: string) => editAttr("projects", project.id, path);
     return (
       <motion.div
@@ -75,6 +76,12 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
             <h3 {...edit("title")} className="absolute inset-x-4 bottom-3 font-display text-xl font-semibold tracking-tight text-white">
               {project.title}
             </h3>
+            {crowd && (
+              <span className="absolute bottom-3.5 right-4 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {crowd.visitors.toLocaleString("en-GB")} visitors so far
+              </span>
+            )}
           </Link>
 
           {/* body */}
@@ -104,7 +111,7 @@ const ProjectCard = forwardRef<HTMLDivElement, { project: Project }>(
                   <a
                     href={project.live}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener" // the app may know its visitor came from here
                     className="inline-flex items-center gap-1 text-sm font-medium text-muted transition-colors hover:text-ink"
                     onClick={(e) => e.stopPropagation()}
                   >

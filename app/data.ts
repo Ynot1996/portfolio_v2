@@ -664,7 +664,8 @@ const allProjects: Project[] = [
     oneLiner: "My online game: a small 3D town in the browser where people skate, cook, play pool and leave letters for strangers.",
     tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
     metric: "Live multiplayer · 1,400+ automated tests · deploys on every push",
-    image: "/images/projects/votive-winter.jpg",
+    image: "/images/projects/votive-friends.jpg",
+    heroPosition: "center 88%", // the faces, with the name tags above the title
     repoNote: "The code is private",
     metricsRepo: "https://github.com/Ynot1996/votive",
     live: "https://votivetown.com/play",

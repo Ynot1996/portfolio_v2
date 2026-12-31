@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiChevronLeft, FiChevronRight, FiSearch, FiX } from "react-icons/fi";
 import type { Project } from "../data";
+import type { Crowd } from "../lib/content";
 import { categories, type Category } from "../lib/categories";
 import { newestFirst } from "../lib/order";
 import { EditSlot } from "./edit/bridge";
@@ -27,7 +28,7 @@ const text = (p: Project) =>
 const PAGE_SIZE = 6; // at most six projects per page
 
 /** `heading` is "h1" where the list is the whole page. */
-export default function Projects({ projects, heading: Heading = "h2" }: { projects: Project[]; heading?: "h1" | "h2" }) {
+export default function Projects({ projects, crowd, heading: Heading = "h2" }: { projects: Project[]; crowd?: Crowd | null; heading?: "h1" | "h2" }) {
   const [active, setActive] = useState<Filter>("All");
   const [sort, setSort] = useState<Sort>("Recommended");
   const [page, setPage] = useState(0);
@@ -167,7 +168,7 @@ export default function Projects({ projects, heading: Heading = "h2" }: { projec
               className="grid cursor-grab gap-6 active:cursor-grabbing sm:grid-cols-2 lg:grid-cols-3"
             >
               {visible.map((p) => (
-                <ProjectCard key={p.id ?? p.slug} project={p} />
+                <ProjectCard key={p.id ?? p.slug} project={p} crowd={p.slug === "votive" ? crowd : null} />
               ))}
               {!visible.length && (
                 <p className="py-14 text-center text-muted sm:col-span-2 lg:col-span-3">
