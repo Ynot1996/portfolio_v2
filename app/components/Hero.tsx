@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { FiGithub, FiLinkedin, FiMail, FiArrowDown, FiArrowRight, FiDownload, FiPlay } from "react-icons/fi";
 import type { Stat, Profile } from "../data";
+import type { Crowd } from "../lib/content";
 import { editAttr } from "../lib/editRef";
 import { EditSlot } from "./edit/bridge";
 import { useVisitTotal } from "./visits";
@@ -84,9 +85,11 @@ interface Props {
   visits: Visits | null;
   /** Where Votive, the project to try first, can be played. */
   game?: string;
+  /** How many have come to it so far. */
+  crowd: Crowd | null;
 }
 
-export default function Hero({ profile, stats, visits, game }: Props) {
+export default function Hero({ profile, stats, visits, game, crowd }: Props) {
   const edit = (field: keyof Profile) => editAttr("profile", profile.id, field);
   const socials = [
     { label: "GitHub", href: profile.github, Icon: FiGithub },
@@ -207,6 +210,15 @@ export default function Hero({ profile, stats, visits, game }: Props) {
           </div>
           <EditSlot action="edit" type="profile" id={profile.id} label="Name, links & email" />
         </div>
+        {game && crowd && (
+          <p style={{ animationDelay: "0.24s" }} className="rise mt-4 flex items-baseline gap-2 text-sm text-white/75">
+            <span aria-hidden className="h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-emerald-400" />
+            <span>
+              <strong className="font-semibold text-white">{crowd.visitors.toLocaleString("en-GB")} people</strong> from{" "}
+              <strong className="font-semibold text-white">{crowd.countries} countries and regions</strong> have visited Votive so far
+            </span>
+          </p>
+        )}
 
         <div
           style={{ animationDelay: "0.28s" }}

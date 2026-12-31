@@ -224,6 +224,29 @@ export async function getVisits(): Promise<{ endpoint: string; total: number } |
   }
 }
 
+/** How many have come to Votive so far, as its own site shows it. */
+export interface Crowd {
+  visitors: number;
+  countries: number;
+  residents: number;
+}
+
+/** Null while Votive can't be reached or keeps its numbers to itself: the site then says nothing. */
+export async function getCrowd(projects: Project[]): Promise<Crowd | null> {
+  const game = projects.find((p) => p.slug === "votive")?.live;
+  if (!game) return null;
+  try {
+    const res = await fetch(new URL("/api/counts", game), {
+      next: { revalidate: REVALIDATE },
+      signal: AbortSignal.timeout(5000), // a page must not wait for the game's server
+    });
+    const { visitors, countries, residents } = res.ok ? await res.json() : ({} as Partial<Crowd>);
+    return [visitors, countries, residents].every(Number.isFinite) ? { visitors, countries, residents } : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
   const { projects } = await getContent();
   return projects.find((p) => p.slug === slug);

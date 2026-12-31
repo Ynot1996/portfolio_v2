@@ -8,9 +8,10 @@ import {
   FiGithub,
   FiExternalLink,
   FiAward,
+  FiPlay,
 } from "react-icons/fi";
 import { getArticlesOrNone } from "../../lib/articles";
-import { getContent, PLACEHOLDER_IMAGE } from "../../lib/content";
+import { getContent, getCrowd, PLACEHOLDER_IMAGE } from "../../lib/content";
 import { SHARE_IMAGE } from "../../lib/site";
 import { projectData, projectDescription, projectTitle } from "../../lib/search";
 import { editAttr } from "../../lib/editRef";
@@ -94,6 +95,8 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   const next = projects[(index + 1) % projects.length];
 
   const hasRepo = Boolean(project.repo);
+  const game = project.slug === "votive" ? project.live : undefined;
+  const crowd = game ? await getCrowd(projects) : null;
   const edit = (path: string) => editAttr("projects", project.id, path);
 
   return (
@@ -156,6 +159,32 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           <p {...edit("oneLiner")} className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
             {project.oneLiner}
           </p>
+          {game && (
+            <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-5">
+              <a
+                href={game}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <FiPlay className="h-4 w-4 fill-current" aria-hidden /> Play free in your browser
+              </a>
+              {crowd && (
+                <dl className="flex gap-6 text-white sm:gap-8">
+                  {[
+                    { value: crowd.visitors, label: "people have come" },
+                    { value: crowd.countries, label: "countries and regions" },
+                    { value: crowd.residents, label: "live in the town" },
+                  ].map((n) => (
+                    <div key={n.label} className="flex flex-col-reverse justify-end">
+                      <dt className="mt-0.5 text-xs text-white/70">{n.label}</dt>
+                      <dd className="font-mono text-2xl font-semibold tabular-nums">{n.value.toLocaleString("en-GB")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
@@ -217,7 +246,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                 <a
                   href={project.live}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener" // the app may know its visitor came from here
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-panel px-4 py-3 text-sm font-medium text-ink outline-none transition-colors hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <FiExternalLink className="h-4 w-4" aria-hidden /> Live demo
