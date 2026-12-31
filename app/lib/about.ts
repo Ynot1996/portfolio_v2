@@ -1,3 +1,4 @@
+import type { Service } from "../data";
 import type { SiteContent } from "./content";
 import { SITE_URL } from "./site";
 
@@ -10,7 +11,7 @@ export interface Answer {
   a: string;
 }
 
-export function answers({ profile, projects, techGroups }: SiteContent): Answer[] {
+export function answers({ profile, projects, techGroups }: SiteContent, services: Service[]): Answer[] {
   const named = projects.filter((p) => p.searchTitle).slice(0, 6);
   const [game, thesis] = ["votive", "multi-agent-code-repair"].map((slug) => projects.find((p) => p.slug === slug));
   return [
@@ -34,6 +35,10 @@ export function answers({ profile, projects, techGroups }: SiteContent): Answer[
     /open to work/i.test(profile.status) && {
       q: "Is Tony Kang open to work?",
       a: "Yes. Tony is looking for graduate and junior software engineering roles in the UK, and has the right to work there.",
+    },
+    services.length > 0 && {
+      q: "Does Tony Kang take on freelance work?",
+      a: `Yes. On offer: ${services.map((s) => s.title).join("; ")}. What each one includes, with work to look at, is on ${SITE_URL}/services.`,
     },
     {
       q: "How can I contact Tony Kang?",

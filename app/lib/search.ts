@@ -156,6 +156,29 @@ export function projectData(project: Project) {
   );
 }
 
+export function servicesData(services: { title: string; blurb: string }[]) {
+  const page = absolute("/services");
+  return graph(
+    {
+      "@type": "ItemList",
+      "@id": page,
+      name: "Freelance services by Tony Kang",
+      itemListElement: services.map((s, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Service",
+          name: s.title,
+          description: s.blurb,
+          url: page,
+          provider: { "@type": "Person", "@id": PERSON, name: "Tony Kang", url: SITE_URL },
+        },
+      })),
+    },
+    crumbs(["Freelance", "/services"])
+  );
+}
+
 export function articleData(article: Article) {
   const page = absolute(`/writing/${article.slug}`);
   return graph(

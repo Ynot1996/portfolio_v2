@@ -11,7 +11,7 @@ interface ControlProps {
   field: Field;
   value: Value;
   onChange: (value: Value) => void;
-  /** slugs for the "project" select */
+  /** slugs for the "project" select and "projects" checkboxes */
   projects: string[];
   id?: string;
   autoFocus?: boolean;
@@ -57,9 +57,10 @@ export function Control({ field, value, onChange, projects, ...rest }: ControlPr
       );
     }
     case "multi":
+    case "projects":
       return (
         <div className="ed-multi" id={rest.id}>
-          {(field.options ?? []).map((o, i) => {
+          {(field.kind === "projects" ? projects : field.options ?? []).map((o, i) => {
             const picked: string[] = value ?? [];
             return (
               <label key={o}>
@@ -198,6 +199,7 @@ export async function clean(field: Field, value: Value): Promise<Value> {
     case "checkbox":
       return Boolean(value);
     case "multi":
+    case "projects":
       return value ?? [];
     case "tags": {
       const tags = Array.isArray(value) ? value : String(value ?? "").split(/[,，、\n]/);

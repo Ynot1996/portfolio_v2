@@ -12,7 +12,7 @@ import * as fallback from "../data";
 import { iconKeyOf } from "./icons";
 import { byRank } from "./order";
 import { VISITS_SHOWN_FROM } from "./site";
-import type { Architecture, Milestone, Profile, Project, ResultFigure, Stat, TechGroup } from "../data";
+import type { Architecture, Milestone, Profile, Project, ResultFigure, Service, Stat, TechGroup } from "../data";
 
 const CMS_URL = (process.env.CMS_URL || "").replace(/\/$/, "");
 const REVALIDATE = 60;
@@ -212,6 +212,28 @@ export async function getContent(): Promise<SiteContent> {
     stats: withStats(projectList),
     source: "cms",
   };
+}
+
+/**
+ * The freelance services on offer. A CMS with none written yet gets the built-in ones; with
+ * every one marked unavailable the list is empty, which takes /services off the site.
+ */
+export async function getServices(): Promise<Service[]> {
+  const found = await cms<{ docs: Doc[] }>("/api/services?depth=0&limit=50&sort=order");
+  if (!found?.docs?.length) return fallback.services;
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
+  return found.docs
+    .filter((d) => d.available !== false)
+    .map((d) => ({
+      id: d.id as number,
+      title: text(d.title),
+      blurb: text(d.blurb),
+      included: text(d.included),
+      tags: list(d.tags),
+      projects: list(d.projects),
+      startingPrice: text(d.startingPrice) || undefined,
+    }));
 }
 
 /** Where visits are counted. Null without a CMS. */

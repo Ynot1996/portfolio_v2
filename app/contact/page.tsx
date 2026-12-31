@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { FiDownload, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
-import { getContent } from "../lib/content";
+import { getContent, getServices } from "../lib/content";
 import { editAttr } from "../lib/editRef";
 import Footer from "../components/Footer";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function ContactPage() {
-  const { profile } = await getContent();
+  const [{ profile }, services] = await Promise.all([getContent(), getServices()]);
   return (
     <main className="flex min-h-screen flex-col">
       <section className="flex flex-1 items-center justify-center bg-grid px-5 pt-16 sm:px-8">
@@ -65,6 +66,17 @@ export default async function ContactPage() {
                 </a>
               </div>
             </div>
+            {services.length > 0 && (
+              <p className="mt-9 text-sm text-muted">
+                Need something built?{" "}
+                <Link
+                  href="/services"
+                  className="text-ink underline decoration-accent underline-offset-4 outline-none hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  See what I can build
+                </Link>
+              </p>
+            )}
           </div>
       </section>
       <Footer />
