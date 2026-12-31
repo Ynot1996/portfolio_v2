@@ -661,25 +661,25 @@ const allProjects: Project[] = [
     dateValue: 202610,
     featured: true,
     role: "Solo build · live",
-    oneLiner: "My online game: a small 3D town in the browser where people meet, skate, cook and light a candle.",
+    oneLiner: "My online game: a small 3D town in the browser where people skate, cook, play pool and leave letters for strangers.",
     tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
-    metric: "Live multiplayer · 500+ automated tests · deploys on every push",
+    metric: "Live multiplayer · 1,400+ automated tests · deploys on every push",
     image: "/images/projects/votive-winter.jpg",
     repoNote: "The code is private",
     metricsRepo: "https://github.com/Ynot1996/votive",
     live: "https://votivetown.com/play",
     story: {
       background:
-        "It started as one cathedral where you queue at the door and light a candle. It is now a small online town for people who'd rather not be alone: a street of shops, a market, a frozen lake and a chapel.",
+        "It started as one cathedral where you queue at the door and light a candle. It is now a small online town for people who'd rather not be alone: a street of shops, a frozen lake, a museum, an opera house, Chinatown and a riverside with a great wheel.",
       challenge:
         "Strangers have to feel at ease with each other in one live 3D world, on a phone as well as on a computer.",
       approach:
-        "- One Node server runs the shared world over WebSockets. It decides prices, candles and games, so a browser can only ask.\n- People greet each other in ready sentences, each shown in the reader's own language. Then they skate hand in hand, cook against the clock or play pool.\n- The scenery is generated in code and merged. On phones that took the opening view from about 2 million triangles to 0.59 million.\n- It has its own analytics, which show where newcomers stop and what to change next.",
+        "- One Node server runs the shared world over WebSockets. It decides prices, candles and games, so a browser can only ask.\n- Strangers don't need a shared language: they pick ready sentences, each shown in the reader's own. A drink left on a table brings a letter to whoever takes it.\n- Nobody has to wait for company. Ember, the town's guide, plays pool, chess and ice games with whoever is alone.\n- The scenery is generated in code and merged. On phones that took the opening view from about 2 million triangles to 0.59 million, and packing the shapes smaller later cut the page's own memory from 216 to 115 MB.\n- It has its own analytics, which show where newcomers stop and what to change next.",
       outcome:
-        "Live at votivetown.com: six shops to walk into, a site in eight languages and a guide who speaks six. Every push is type-checked, built and deployed.",
+        "Live at votivetown.com, with a gathering every evening, the game in six languages and its site in eight. Every push is type-checked and runs 1,400+ tests, and is deployed only if they all pass.",
     },
     architecture: {
-      summary: "A React Three Fiber client talks to one Node/TypeScript server: WebSockets for everything that happens in the town, HTTP for sign-in and payments. The server keeps its state in SQLite and is deployed automatically on every push.",
+      summary: "A React Three Fiber client talks to one Node/TypeScript server: WebSockets for everything that happens in the town, HTTP for sign-in and payments. The server keeps its state in SQLite. Every push is tested, then deployed automatically.",
       layers: [
         {
           title: "Client",
@@ -704,9 +704,10 @@ const allProjects: Project[] = [
         {
           title: "Server · Node/TS",
           nodes: [
-            { label: "World", sub: "who is where · what they hold" },
-            { label: "Games", sub: "kitchen · pool · quiz · star candy" },
-            { label: "Accounts", sub: "sign-in · Stripe Checkout, built but off" },
+            { label: "World", sub: "who is where · what they hold · letters" },
+            { label: "Games", sub: "kitchen · pool · board games · ice games" },
+            { label: "Ember", sub: "plays with whoever is alone" },
+            { label: "Accounts", sub: "sign-in · Stripe Checkout" },
             { label: "Analytics", sub: "visits · first steps · events" },
           ],
         },
@@ -720,18 +721,18 @@ const allProjects: Project[] = [
           title: "Deploy",
           nodes: [
             { label: "Oracle Cloud", sub: "Caddy · systemd" },
-            { label: "GitHub Actions", sub: "deploy on push" },
+            { label: "GitHub Actions", sub: "test · deploy on push" },
           ],
         },
       ],
       flow: {
-        title: "Follow one dish through the restaurant's kitchen",
+        title: "Follow a hot chocolate to a stranger",
         steps: [
-          { box: "React Three Fiber", text: "You and up to three others rent the kitchen and pick a dish." },
-          { box: "WebSocket", text: "Each chop and stir goes to the server as a request." },
-          { box: "Games", text: "The server checks you are at the right station, keeps the clock and tells everyone nearby." },
-          { box: "World", text: "If it goes well, the finished dish is in your hands. Give it away, or leave it on a table." },
-          { box: "SQLite", text: "It is saved, so whoever comes by in the next three days can still find it." },
+          { box: "React Three Fiber", text: "You put your drink on a table and write a line to go with it." },
+          { box: "WebSocket", text: "Both go to the server as a request." },
+          { box: "World", text: "The server checks that you are at the table, turns away rude words and links, and shows everyone the cup." },
+          { box: "SQLite", text: "It is saved, so it can wait for days after you leave. Whoever takes it opens your letter." },
+          { box: "Ember", text: "If nobody has taken it after five days, Ember keeps the letter for a newcomer." },
         ],
       },
       decisions: [
@@ -744,6 +745,11 @@ const allProjects: Project[] = [
           choice: "One server and one SQLite file",
           why: "Simple and cheap to run, and enough for one town.",
           cost: "Spreading it over several machines would need a different database.",
+        },
+        {
+          choice: "The town is split into parts, each with its own switch",
+          why: "When one breaks, it can be closed by itself while the rest of the town stays open.",
+          cost: "Each part has to work with others closed.",
         },
       ],
     },
@@ -1424,7 +1430,7 @@ export const timeline: Milestone[] = [
     period: "Oct 2026 – now",
     title: "Votive",
     org: "Live",
-    description: "My online game: a small 3D town in the browser where people meet, skate, cook and light a candle.",
+    description: "My online game: a small 3D town in the browser where people skate, cook, play pool and leave letters for strangers.",
     kind: "project",
     phase: "London",
     slug: "votive",
