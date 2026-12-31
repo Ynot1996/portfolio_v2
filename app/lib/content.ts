@@ -79,6 +79,9 @@ function toFigures(v: unknown): ResultFigure[] | undefined {
 
 function toProject(d: Doc): Project {
   const strip = (v: unknown) => (v === null || v === "" ? undefined : v);
+  // a CMS from before a field existed doesn't send it
+  const sent = <K extends "rank" | "searchTitle" | "inShort">(k: K) =>
+    k in d ? (strip(d[k]) as Project[K]) : fallback.projects.find((p) => p.slug === d.slug)?.[k];
   return {
     id: d.id as number,
     slug: d.slug as string,
@@ -86,11 +89,13 @@ function toProject(d: Doc): Project {
     categories: (d.categories as Project["categories"]) ?? [],
     period: (d.period as string) ?? "",
     dateValue: (d.dateValue as number) ?? 0,
-    // a CMS from before the rank field existed doesn't send it
-    rank: "rank" in d ? ((d.rank as number) ?? undefined) : fallback.projects.find((p) => p.slug === d.slug)?.rank,
+    rank: sent("rank"),
     featured: Boolean(d.featured),
     role: (d.role as string) ?? "",
     oneLiner: (d.oneLiner as string) ?? "",
+    searchTitle: sent("searchTitle"),
+    inShort: sent("inShort"),
+    updatedAt: strip(d.updatedAt) as string | undefined,
     tags: (d.tags as string[]) ?? [],
     metric: strip(d.metric) as string | undefined,
     award: strip(d.award) as string | undefined,

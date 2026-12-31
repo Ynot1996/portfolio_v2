@@ -208,6 +208,12 @@ export interface Project {
   featured?: boolean;
   role: string;
   oneLiner: string;
+  /** What it is, in the words people search for. Follows the title in search results. */
+  searchTitle?: string;
+  /** What it is and who made it, in a paragraph that makes sense on its own, so that it can be quoted. */
+  inShort?: string;
+  /** When the CMS last changed it (ISO). */
+  updatedAt?: string;
   tags: string[];
   metric?: string;
   award?: string;
@@ -251,6 +257,9 @@ const allProjects: Project[] = [
     featured: true,
     role: "MSc Dissertation · University of Birmingham",
     oneLiner: "A controlled study of feedback strategies in multi-agent LLM code repair.",
+    searchTitle: "multi-agent LLM code repair",
+    inShort:
+      "This is Tony Kang's MSc dissertation at the University of Birmingham. It asks whether an AI coding agent repairs more bugs when it works out the root cause first, compared with simply seeing the error or trying again. Over 6,810 runs on two benchmarks and two Llama models, showing the model its error nearly doubled the repair rate. Adding a separate diagnosis gave no reliable gain.",
     tags: ["Python", "LangGraph", "LLM evaluation", "Statistics", "pytest"],
     metric: "Feedback ~2× repair rate · 6,810 runs",
     image: "/images/projects/rca/repair-rate.png",
@@ -320,6 +329,9 @@ const allProjects: Project[] = [
     featured: true,
     role: "Team · UKFIN+ Hackathon",
     oneLiner: "An early-warning dashboard that finds patterns of harm in 130,000+ consumer finance complaints.",
+    searchTitle: "AI early warning for consumer finance complaints",
+    inShort:
+      "ReguLens is an AI dashboard that helps financial regulators, such as the FCA, spot consumer harm early. It groups 130,217 consumer finance complaints into 41 patterns and ranks them by frequency, severity and growth. Tony Kang built it with a team at the UKFIN+ hackathon, where the judges recognised it.",
     tags: ["Python", "FastAPI", "React", "NLP", "LLM"],
     metric: "130,000+ complaints · recognised by the judges",
     image: "/images/projects/regulens-cover.jpg",
@@ -386,6 +398,9 @@ const allProjects: Project[] = [
     dateValue: 202601,
     role: "Personal project",
     oneLiner: "Predicts UK house prices from 913,320 HM Land Registry records.",
+    searchTitle: "machine learning on UK house prices",
+    inShort:
+      "The Birmingham House Price Predictor estimates UK house prices with machine learning, trained on 913,320 HM Land Registry records. A Random Forest that knows the average price for each postcode area and property type reaches an R² of 0.46, up from below zero for the first model. It is a personal project by Tony Kang.",
     tags: ["Python", "scikit-learn", "Pandas", "Random Forest"],
     metric: "913,320 records · R² 0.46",
     image: "/images/projects/house-price-bournville.jpg",
@@ -451,6 +466,9 @@ const allProjects: Project[] = [
     role: "Team · FrontierTechX Hackathon",
     award: "🏆 1st Prize · FrontierTechX",
     oneLiner: "Income share agreements for students, held in smart contracts on Solana.",
+    searchTitle: "income share agreements on Solana",
+    inShort:
+      "EduInvest lets investors fund a student in return for a share of future income, an arrangement known as an income share agreement. Smart contracts on Solana hold the money and release it by rule, and the repayment terms are locked once both sides agree. Tony Kang built it with a team, and it won 1st prize at the FrontierTechX hackathon.",
     tags: ["Solana", "Smart Contracts", "Web3", "React", "FinTech"],
     metric: "🏆 1st Prize",
     image: "/images/projects/eduinvest.jpeg",
@@ -508,6 +526,9 @@ const allProjects: Project[] = [
     dateValue: 202611,
     role: "Solo build",
     oneLiner: "Turns warehouse sales brochures (PDF) into checked, structured data (CSV).",
+    searchTitle: "PDF brochures to checked CSV",
+    inShort:
+      "The Logistics Brochure Extractor turns warehouse sales brochures in PDF into structured CSV data for property investors. Claude reads each PDF and returns every value with the words it came from, then plain Python checks that the value really is in the document. In a test with deliberate errors it caught all 34 wrong fields. Tony Kang built it alone.",
     tags: ["Python", "Claude API", "Pydantic", "pdfplumber", "SQLite", "Streamlit"],
     metric: "Error-injection test: 34/34 corrupted fields caught",
     image: "/images/projects/logistics-pdf-to-csv.jpg",
@@ -580,6 +601,9 @@ const allProjects: Project[] = [
     featured: true,
     role: "Solo build · live",
     oneLiner: "A job search app for international applicants: junior roles in four countries, filtered by visa rules.",
+    searchTitle: "junior jobs abroad, filtered by visa rules",
+    inShort:
+      "Life200 is a job search app for people looking for junior jobs abroad. It lists roles in the UK, Singapore, Japan and Taiwan, tags them by each country's visa rules, and checks UK employers against the official register of visa sponsors. It also drafts a CV and cover letter for each job, and flags any number, email or link that isn't in your profile. Tony Kang built it alone.",
     tags: ["Python", "Streamlit", "PostgreSQL", "SQLAlchemy", "scikit-learn", "Gemini API"],
     metric: "2,700+ junior jobs · 4 markets · fact-checked AI drafts",
     image: "/images/projects/life200-cover.jpg",
@@ -662,6 +686,9 @@ const allProjects: Project[] = [
     featured: true,
     role: "Solo build · live",
     oneLiner: "My online game: a small 3D town in the browser where people skate, cook, play pool and leave letters for strangers.",
+    searchTitle: "free online 3D town game in your browser",
+    inShort:
+      "Votive, also called Votive Town, is a free multiplayer game that opens in the browser, with nothing to download. It is a cozy 3D town where people from different countries meet without needing a shared language: they skate, cook, play pool and leave each other letters. It is a solo project by Tony Kang.",
     tags: ["TypeScript", "React Three Fiber", "Three.js", "Node.js", "WebSocket", "SQLite", "Stripe"],
     metric: "Live multiplayer · 1,400+ automated tests · deploys on every push",
     image: "/images/projects/votive-friends.jpg",
@@ -763,6 +790,9 @@ const allProjects: Project[] = [
     dateValue: 202503,
     role: "Solo build · 900-hour programme",
     oneLiner: "A personal finance system: one .NET API behind both a web app and a mobile app.",
+    searchTitle: "personal finance app in .NET MAUI and ASP.NET Core",
+    inShort:
+      "MyPocket is a personal finance system for tracking transactions, budgets and savings goals. One ASP.NET Core API serves both a web app and a .NET MAUI mobile app. Tony Kang built it alone, as the capstone of a 900-hour full-stack programme run by Taiwan's Ministry of Labor.",
     tags: ["C#", ".NET MAUI", "ASP.NET Core", "EF Core", "Azure"],
     metric: "Solo build · web + mobile from one API",
     image: "/images/projects/mypocket-home.jpg",
@@ -844,6 +874,9 @@ const allProjects: Project[] = [
     dateValue: 202611,
     role: "Solo build · 3D web",
     oneLiner: "My projects as a 3D museum in the browser: take the tour, or walk around freely.",
+    searchTitle: "3D portfolio museum in Three.js",
+    inShort:
+      "A Building to Walk Through is a 3D portfolio website: a museum you can walk around in the browser, where each painting stands for one of Tony Kang's software projects. It is made with Three.js and React Three Fiber. Code generates the building, the landscape and the paintings, so no 3D models are downloaded.",
     tags: ["TypeScript", "React", "Three.js", "React Three Fiber", "WebGL", "GLSL"],
     metric: "7 works · guided tour or free walking · no downloaded 3D models",
     image: "/images/projects/museum-pool.jpg",
@@ -933,6 +966,9 @@ const allProjects: Project[] = [
     dateValue: 202606,
     role: "Solo build",
     oneLiner: "This site: a fast Next.js portfolio I can edit in place, backed by a headless CMS.",
+    searchTitle: "Next.js site edited in place, with Payload CMS",
+    inShort:
+      "This is the website you are reading: a Next.js portfolio whose owner can log in and edit any text directly on the page. Content lives in Payload CMS on PostgreSQL, visitors get fast static pages, and a built-in copy takes over if the CMS is down. Tony Kang built both the site and the CMS.",
     tags: ["Next.js", "TypeScript", "Payload CMS", "PostgreSQL", "Tailwind CSS", "Vercel"],
     metric: "Edits go live on save, while visitors still get static pages",
     image: "/images/projects/portfolio-journey.jpg",
@@ -1011,6 +1047,9 @@ const allProjects: Project[] = [
     dateValue: 202601,
     role: "Led architecture · team of 5",
     oneLiner: "A platform for learning computer science, built by a five-person Agile team.",
+    searchTitle: "web platform for learning computer science",
+    inShort:
+      "FlashLearn is a web platform for learning the basics of computer science, built with Python and Flask by a team of five at the University of Birmingham. Tony Kang led its architecture, added salted password hashing and session management, and ran the team's GitHub and Trello workflow.",
     tags: ["Python", "Flask", "UML", "Agile", "Security"],
     metric: "5-person Agile · 2 sprints",
     image: "/images/projects/flashlearn.png",
@@ -1064,6 +1103,9 @@ const allProjects: Project[] = [
     dateValue: 202302,
     role: "Solo rebuild · from an ITRI capstone",
     oneLiner: "Forecasts the next day's direction and price range for stock indices, with honest backtests.",
+    searchTitle: "stock index forecasts with honest backtests",
+    inShort:
+      "Focused Group forecasts the next day's direction and price range for stock indices, using gradient-boosted trees in Python. Every result comes from a walk-forward backtest, and its accuracy of about 54% is shown openly beside simple baselines. Tony Kang rebuilt it alone from an AI and big data capstone at ITRI, Taiwan's Industrial Technology Research Institute.",
     tags: ["Python", "Flask", "scikit-learn", "Gradient Boosting", "FinTech"],
     metric: "Walk-forward backtested, no cherry-picking",
     image: "/images/projects/focusedgroup-outlook.jpg",
@@ -1142,6 +1184,9 @@ const allProjects: Project[] = [
     dateValue: 202503,
     role: "Personal side project",
     oneLiner: "Tic-tac-toe for two in the browser, in plain JavaScript.",
+    searchTitle: "two-player game in JavaScript",
+    inShort:
+      "OOXX is a game of tic-tac-toe, or noughts and crosses, for two players in the browser, written in plain JavaScript. It is a small side project by Tony Kang and builds on an original by Marc Frances.",
     tags: ["JavaScript", "CSS", "DOM", "Game"],
     image: "/images/projects/ooxx-game.jpg",
     imageFit: "contain",

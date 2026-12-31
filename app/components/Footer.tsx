@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getContent } from "../lib/content";
 
 export default async function Footer() {
@@ -11,6 +12,9 @@ export default async function Footer() {
             © {new Date().getFullYear()} {profile.name}
           </a>
         </span>
+        <Link href="/about" className="rounded font-mono underline-offset-4 outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-accent">
+          About {profile.shortName}
+        </Link>
         <span className="font-mono">Built with Next.js · TypeScript · Framer Motion</span>
       </div>
     </footer>

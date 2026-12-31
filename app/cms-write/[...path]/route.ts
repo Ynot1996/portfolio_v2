@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { CONTENT_TAG } from "../../lib/content";
+import { announce } from "../../lib/indexnow";
 import { OWNER_COOKIE, OWNER_COOKIE_AGE } from "../../lib/owner";
 
 // Every write to the CMS made through this site (inline editor and /admin) is
@@ -64,7 +65,10 @@ async function forward(req: NextRequest, { params }: { params: { path: string[] 
     return NextResponse.json({ errors: [{ message: "The CMS could not be reached" }] }, { status: 502 });
   }
 
-  if (res.ok && changesContent(req, params.path)) revalidateTag(CONTENT_TAG);
+  if (res.ok && changesContent(req, params.path)) {
+    revalidateTag(CONTENT_TAG);
+    if (process.env.VERCEL_ENV === "production") await announce();
+  }
 
   const out = new Headers({ "cache-control": "no-store" });
   for (const name of ["content-type", "location"]) {

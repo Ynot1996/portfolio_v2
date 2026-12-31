@@ -15,7 +15,7 @@ export default async function Home() {
   const crowd = await getCrowd(projects);
   return (
     <main>
-      <StructuredData data={homeData(profile, techGroups.flatMap((g) => g.items.map((t) => t.name)))} />
+      <StructuredData data={homeData(profile, techGroups.flatMap((g) => g.items.map((t) => t.name)), projects)} />
       <Hero profile={profile} stats={stats} visits={visits} game={projects.find((p) => p.slug === "votive")?.live} crowd={crowd} />
       <TechStack techGroups={techGroups} />
       <Projects projects={projects} crowd={crowd} />
