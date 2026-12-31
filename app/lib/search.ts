@@ -1,6 +1,6 @@
 import type { Article } from "./articles";
 import type { Profile, Project } from "../data";
-import { SITE_URL } from "./site";
+import { ACCOUNTS, SITE_URL } from "./site";
 
 // What search engines are told: page titles that say what a thing is, and the same
 // facts as structured data (https://schema.org). All of it follows the CMS, so a new
@@ -130,7 +130,7 @@ function typeOf(project: Project) {
 export function projectData(project: Project) {
   const page = absolute(`/projects/${project.slug}`);
   const type = typeOf(project);
-  const addresses = [project.live, project.repo].filter(Boolean);
+  const addresses = [project.live, project.repo, ...(ACCOUNTS[project.slug] ?? []).map((a) => a.url)].filter(Boolean);
   const month = String(project.dateValue);
   return graph(
     {

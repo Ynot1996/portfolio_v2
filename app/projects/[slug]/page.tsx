@@ -10,9 +10,10 @@ import {
   FiAward,
   FiPlay,
 } from "react-icons/fi";
+import { FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { getArticlesOrNone } from "../../lib/articles";
 import { getContent, getCrowd, PLACEHOLDER_IMAGE } from "../../lib/content";
-import { SHARE_IMAGE } from "../../lib/site";
+import { ACCOUNTS, SHARE_IMAGE } from "../../lib/site";
 import { projectData, projectDescription, projectTitle } from "../../lib/search";
 import { editAttr } from "../../lib/editRef";
 import { EditSlot } from "../../components/edit/bridge";
@@ -49,6 +50,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     },
   };
 }
+
+const accountIcons: Record<string, typeof FaYoutube> = { YouTube: FaYoutube, TikTok: FaTiktok, Instagram: FaInstagram, X: FaXTwitter };
 
 const storyOrder = [
   { key: "background", label: "Background" },
@@ -251,6 +254,30 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                 >
                   <FiExternalLink className="h-4 w-4" aria-hidden /> Live demo
                 </a>
+              )}
+              {ACCOUNTS[project.slug] && (
+                <div className="rounded-xl border border-line bg-panel px-4 py-3">
+                  <p className="text-xs text-muted">Follow {project.title}</p>
+                  <ul className="-mx-2 mt-1 flex">
+                    {ACCOUNTS[project.slug].map(({ name, url }) => {
+                      const Icon = accountIcons[name];
+                      return (
+                        <li key={name}>
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener"
+                            aria-label={`${project.title} on ${name}`}
+                            title={name}
+                            className="grid h-11 w-11 place-items-center rounded-lg text-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+                          >
+                            <Icon className="h-5 w-5" aria-hidden />
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               )}
               {about.map((a) => (
                 <Link
