@@ -84,6 +84,49 @@ export interface Stat {
 // `stats` is defined after the `projects` array so the project count can be
 // derived rather than hand-maintained — see the export below.
 
+/* -------------------------------- Services ------------------------------- */
+
+/** Freelance work on offer, shown on /services. */
+export interface Service {
+  id?: number;
+  title: string;
+  blurb: string;
+  /** What the client gets. Lines starting with "- " become a list. */
+  included: string;
+  tags: string[];
+  /** Slugs of the projects that show it has been done before. */
+  projects: string[];
+  /** e.g. "from £X". Empty: quoted by email. */
+  startingPrice?: string;
+}
+
+export const services: Service[] = [
+  {
+    title: "Websites you can edit yourself",
+    blurb: "A fast website where you log in, click the text and change it. You don't need a developer, or any code, to keep it up to date.",
+    included:
+      "- Text, projects and articles can all be changed on the page itself, and show as soon as you save.\n- Pages are ready-made for visitors, so they open quickly on a computer or a phone.\n- If the editing system goes down, the site stays up with a built-in copy.\n- Search engines and AI assistants are told what each page is about.",
+    tags: ["Next.js", "TypeScript", "Payload CMS", "PostgreSQL"],
+    projects: ["portfolio-cms"],
+  },
+  {
+    title: "AI that turns PDFs into data you can check",
+    blurb: "Brochures, reports or forms go in as PDFs and come out as a spreadsheet, and every value comes with the words it was taken from.",
+    included:
+      "- AI reads each PDF, even when every one has its own layout.\n- Ordinary code then checks that each value really is in the document.\n- Someone on your side approves each record before it is exported.\n- I tested these checks by putting in errors on purpose: they caught all 34 wrong fields.",
+    tags: ["Python", "Claude API", "Pydantic", "Streamlit"],
+    projects: ["logistics-brochure-extractor"],
+  },
+  {
+    title: "3D and multiplayer experiences for the web",
+    blurb: "A place people can walk around in their browser, alone or together, with nothing to download.",
+    included:
+      "- It opens from a link, on a computer or a phone.\n- Visitors can be there at the same time and see each other move.\n- Buildings, landscapes and effects can be generated in code, which keeps the download small.\n- The graphics can step down by themselves on slower devices.",
+    tags: ["Three.js", "React Three Fiber", "WebSocket", "TypeScript"],
+    projects: ["votive", "museum"],
+  },
+];
+
 /* ------------------------------- Tech Stack ------------------------------ */
 
 export interface Tech {

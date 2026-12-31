@@ -31,7 +31,7 @@ async function getDoc(type: EditType, id: number): Promise<Doc> {
 async function warmCache() {
   const next = new Map<string, Doc>();
   cache = next;
-  const types: EditType[] = ["projects", "articles", "tech-stacks", "milestones"];
+  const types: EditType[] = ["projects", "articles", "tech-stacks", "milestones", "services"];
   await Promise.all(
     types.map(async (type) => (await api.listDocs(type)).forEach((d) => next.set(`${type}:${d.id}`, d)))
   ).catch(() => {}); // only a speed-up: documents are read when opened
@@ -483,6 +483,7 @@ function newItem(type: EditType): Doc {
   if (type === "projects") return { dateValue: now.getFullYear() * 100 + now.getMonth() + 1, imageFit: "cover" };
   if (type === "milestones") return { order: nextOrder, phase: "London", kind: "milestone" };
   if (type === "articles") return {};
+  if (type === "services") return { order: nextOrder, available: true };
   return { order: nextOrder };
 }
 

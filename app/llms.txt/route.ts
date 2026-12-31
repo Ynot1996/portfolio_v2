@@ -1,6 +1,6 @@
 import { answers } from "../lib/about";
 import { getArticlesOrNone } from "../lib/articles";
-import { getContent } from "../lib/content";
+import { getContent, getServices } from "../lib/content";
 import { projectTitle } from "../lib/search";
 import { SITE_URL } from "../lib/site";
 
@@ -11,13 +11,20 @@ export const dynamic = "force-static";
 export const revalidate = 60;
 
 export async function GET() {
-  const [content, articles] = await Promise.all([getContent(), getArticlesOrNone()]);
-  const [who, ...questions] = answers(content);
+  const [content, articles, services] = await Promise.all([getContent(), getArticlesOrNone(), getServices()]);
+  const [who, ...questions] = answers(content, services);
   const blocks = [
     `# ${content.profile.shortName}`,
     `> ${who.a}`,
     "## Questions",
     ...questions.map(({ q, a }) => `### ${q}\n\n${a}`),
+    ...(services.length
+      ? [
+          `## [Freelance services](${SITE_URL}/services)`,
+          ...services.map((s) => [`### ${s.title}`, s.blurb, s.included].filter(Boolean).join("\n\n")),
+          `Quotes are by email: ${content.profile.email}`,
+        ]
+      : []),
     "## Projects",
     ...content.projects.map((p) =>
       [

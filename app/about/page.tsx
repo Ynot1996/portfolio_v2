@@ -3,7 +3,7 @@ import Link from "next/link";
 import Footer from "../components/Footer";
 import StructuredData from "../components/StructuredData";
 import { answers } from "../lib/about";
-import { getContent } from "../lib/content";
+import { getContent, getServices } from "../lib/content";
 import { aboutData } from "../lib/search";
 
 export const metadata: Metadata = {
@@ -27,9 +27,9 @@ const linked = (text: string) =>
   );
 
 export default async function AboutPage() {
-  const content = await getContent();
+  const [content, services] = await Promise.all([getContent(), getServices()]);
   const { profile, projects, techGroups } = content;
-  const questions = answers(content);
+  const questions = answers(content, services);
   return (
     <main className="flex min-h-screen flex-col">
       <StructuredData data={aboutData(profile, techGroups.flatMap((g) => g.items.map((t) => t.name)), projects, questions)} />

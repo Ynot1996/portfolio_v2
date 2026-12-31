@@ -21,6 +21,7 @@ export interface Field {
     | "checkbox"
     | "select"
     | "project" // select of existing project slugs
+    | "projects" // any number of them
     | "multi"
     | "tags"
     | "group"
@@ -223,6 +224,24 @@ export const SCHEMA: Record<EditType, { name: string; fields: Field[] }> = {
       },
       { name: "slug", label: "Links to project", kind: "project" },
       { name: "order", label: "Position", kind: "number", help: "Oldest first, within its chapter." },
+    ],
+  },
+  services: {
+    name: "service",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      { name: "blurb", label: "Summary", kind: "textarea" },
+      { name: "included", label: "What the client gets", kind: "textarea", help: "Start a line with - to make a list." },
+      { name: "startingPrice", label: "Price", kind: "text", help: "e.g. from £500. Left empty, no price is shown." },
+      { name: "tags", label: "Built with", kind: "tags" },
+      { name: "projects", label: "Projects that show it", kind: "projects" },
+      { name: "order", label: "Position", kind: "number", help: "Lowest number first." },
+      {
+        name: "available",
+        label: "On offer",
+        kind: "checkbox",
+        help: "Untick to take it off the page; tick it again in Admin. With none on offer, the whole page goes.",
+      },
     ],
   },
 };
